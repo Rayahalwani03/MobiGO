@@ -125,7 +125,7 @@ const HelpChat = () => {
     <>
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden" style={{ height: '500px' }}>
+        <div className="fixed bottom-24 right-4 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[360px] max-w-[400px] bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden" style={{ height: 'min(500px, calc(100vh - 8rem))' }}>
           {/* Header */}
           <div className="bg-[#3B82F6] px-4 py-3 flex items-center justify-between flex-shrink-0">
             <div className="flex items-center space-x-2">
@@ -223,7 +223,7 @@ const HelpChat = () => {
       )}
 
       {/* Floating Button */}
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={`bg-[#3B82F6] hover:bg-[#2563EB] text-white rounded-full shadow-lg hover:shadow-xl transition-all flex items-center justify-center ${

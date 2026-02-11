@@ -1,5 +1,5 @@
 const Button = ({ children, variant = 'primary', className = '', ...props }) => {
-  const baseClasses = 'font-semibold py-3 px-6 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100';
+  const baseClasses = 'font-semibold py-3 px-6 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 touch-manipulation text-sm sm:text-base';
   
   const variants = {
     primary: 'bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-lg hover:shadow-xl active:scale-95',
@@ -11,6 +11,7 @@ const Button = ({ children, variant = 'primary', className = '', ...props }) => 
   return (
     <button
       className={`${baseClasses} ${variants[variant]} ${className}`}
+      style={{ minHeight: '44px', ...props.style }}
       {...props}
     >
       {children}

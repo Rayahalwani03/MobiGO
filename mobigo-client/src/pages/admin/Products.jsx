@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { fetchProducts } from '../../redux/slices/productSlice';
 import Button from '../../components/shared/Button';
 import Input from '../../components/shared/Input';
+import Select from '../../components/shared/Select';
 import Loading from '../../components/shared/Loading';
 import AdminLayout from '../../components/shared/AdminLayout';
 import { toast } from 'react-hot-toast';
@@ -368,21 +369,15 @@ const AdminProducts = () => {
                   onChange={handleChange}
                   required
                 />
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Category</label>
-                  <select
-                    name="category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    className="input-field"
-                  >
-                    {categories.map((cat) => (
-                      <option key={cat.value} value={cat.value}>
-                        {cat.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <Select
+                  label="Category"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  options={categories.map(cat => ({ label: cat.label, value: cat.value }))}
+                  placeholder="Select category"
+                  required
+                />
               </div>
               <Input
                 label="Description"

@@ -4,15 +4,15 @@ import { FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
 const Footer = () => {
   return (
     <footer className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 mt-auto relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 md:py-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
           {/* Brand */}
           <div>
             <Link to="/" className="text-xl font-bold text-gray-900 dark:text-white">
               MobieGO
             </Link>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-3 leading-relaxed">
-              Your one-stop shop for smartphones, accessories, and everything mobile.
+            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-2 sm:mt-3 leading-relaxed">
+              Your go-to place for phones, cases, chargers, and all mobile accessories.
             </p>
           </div>
 
@@ -33,9 +33,9 @@ const Footer = () => {
             <h4 className="text-sm font-semibold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Support</h4>
             <ul className="space-y-2.5">
               <li><a href="#" className="text-sm text-gray-500 dark:text-gray-400 hover:text-[#3B82F6] transition-colors">Help Center</a></li>
-              <li><a href="#" className="text-sm text-gray-500 dark:text-gray-400 hover:text-[#3B82F6] transition-colors">Shipping Info</a></li>
-              <li><a href="#" className="text-sm text-gray-500 dark:text-gray-400 hover:text-[#3B82F6] transition-colors">Returns & Exchanges</a></li>
-              <li><a href="#" className="text-sm text-gray-500 dark:text-gray-400 hover:text-[#3B82F6] transition-colors">Order Tracking</a></li>
+              <li><a href="#" className="text-sm text-gray-500 dark:text-gray-400 hover:text-[#3B82F6] transition-colors">Shipping</a></li>
+              <li><a href="#" className="text-sm text-gray-500 dark:text-gray-400 hover:text-[#3B82F6] transition-colors">Returns</a></li>
+              <li><a href="#" className="text-sm text-gray-500 dark:text-gray-400 hover:text-[#3B82F6] transition-colors">Track Order</a></li>
             </ul>
           </div>
 
@@ -60,13 +60,13 @@ const Footer = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-gray-200 dark:border-gray-800 mt-8 pt-6 flex flex-wrap justify-between items-center gap-4">
-          <p className="text-sm text-gray-400 dark:text-gray-500">
+        <div className="border-t border-gray-200 dark:border-gray-800 mt-6 sm:mt-8 pt-4 sm:pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 sm:gap-4">
+          <p className="text-xs sm:text-sm text-gray-400 dark:text-gray-500 text-center sm:text-left">
             &copy; {new Date().getFullYear()} MobieGO. All rights reserved.
           </p>
-          <div className="flex space-x-6">
-            <a href="#" className="text-sm text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">Privacy Policy</a>
-            <a href="#" className="text-sm text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">Terms of Service</a>
+          <div className="flex flex-wrap justify-center sm:justify-end gap-4 sm:gap-6">
+            <a href="#" className="text-xs sm:text-sm text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors touch-manipulation py-1" style={{ minHeight: '44px', display: 'flex', alignItems: 'center' }}>Privacy Policy</a>
+            <a href="#" className="text-xs sm:text-sm text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors touch-manipulation py-1" style={{ minHeight: '44px', display: 'flex', alignItems: 'center' }}>Terms of Service</a>
           </div>
         </div>
       </div>

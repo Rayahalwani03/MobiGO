@@ -10,8 +10,17 @@ import wishlistReducer from './slices/wishlistSlice';
 
 const persistConfig = {
   key: 'root',
+  version: 2, // Increment version to trigger migration
   storage,
   whitelist: ['auth', 'cart'],
+  migrate: (state) => {
+    // redux-persist expects a Promise here
+    if (state && (state.user || state.theme)) {
+      console.log('Clearing old persisted state structure');
+      return Promise.resolve(undefined); // Clear old state
+    }
+    return Promise.resolve(state);
+  },
 };
 
 const rootReducer = combineReducers({

@@ -5,6 +5,7 @@ import AdminLayout from '../../components/shared/AdminLayout';
 import axios from 'axios';
 import moment from 'moment';
 import { FiStar, FiTrendingUp, FiMessageSquare, FiPackage, FiTrash2, FiSearch } from 'react-icons/fi';
+import Select from '../../components/shared/Select';
 import { toast } from 'react-hot-toast';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -160,18 +161,20 @@ const AdminReviews = () => {
                 className="w-full sm:w-64 pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
               />
             </div>
-            <select
+            <Select
               value={filterRating}
               onChange={(e) => setFilterRating(e.target.value)}
-              className="border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
-            >
-              <option value="all">All Ratings</option>
-              <option value="5">5 Stars</option>
-              <option value="4">4 Stars</option>
-              <option value="3">3 Stars</option>
-              <option value="2">2 Stars</option>
-              <option value="1">1 Star</option>
-            </select>
+              options={[
+                { label: 'All Ratings', value: 'all' },
+                { label: '5 Stars', value: '5' },
+                { label: '4 Stars', value: '4' },
+                { label: '3 Stars', value: '3' },
+                { label: '2 Stars', value: '2' },
+                { label: '1 Star', value: '1' },
+              ]}
+              placeholder="All Ratings"
+              className="min-w-[150px]"
+            />
           </div>
         </div>
 

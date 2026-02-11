@@ -76,7 +76,7 @@ const SignUp = () => {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Name"
                 type="text"
@@ -93,7 +93,7 @@ const SignUp = () => {
                 variant="underlined"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Email"
                 type="email"
@@ -114,7 +114,7 @@ const SignUp = () => {
               />
             </div>
             
-            <div className="grid grid-cols-2 gap-4 pt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
                   type="checkbox"

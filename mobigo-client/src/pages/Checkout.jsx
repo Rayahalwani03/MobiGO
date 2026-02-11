@@ -60,10 +60,9 @@ const Checkout = () => {
         phoneNumber: formData.phoneNumber,
       };
 
-      await dispatch(createOrder({ shippingAddress, paymentMethod: formData.paymentMethod })).unwrap();
+      const order = await dispatch(createOrder({ shippingAddress, paymentMethod: formData.paymentMethod })).unwrap();
       await dispatch(clearCart());
-      toast.success('Order placed successfully!');
-      navigate('/profile');
+      navigate('/thank-you', { state: { order, fromCheckout: true } });
     } catch (error) {
       toast.error(error || 'Failed to place order');
     }
@@ -93,7 +92,7 @@ const Checkout = () => {
   return (
     <div className="bg-gray-50 dark:bg-gray-950 min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="text-5xl font-bold mb-10 bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-clip-text text-transparent">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 sm:mb-10 bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-clip-text text-transparent">
           Checkout
         </h1>
 

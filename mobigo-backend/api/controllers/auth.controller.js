@@ -27,10 +27,15 @@ export const signup = async (req, res) => {
 
     const token = generateToken(user._id);
 
+    // Determine if request is cross-origin
+    const isCrossOrigin = req.headers.origin && 
+      !req.headers.origin.includes('localhost') &&
+      req.headers.origin !== process.env.CLIENT_URL;
+
     res.cookie('token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      secure: process.env.NODE_ENV === 'production' || isCrossOrigin,
+      sameSite: isCrossOrigin ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -68,10 +73,15 @@ export const signin = async (req, res) => {
 
     const token = generateToken(user._id);
 
+    // Determine if request is cross-origin
+    const isCrossOrigin = req.headers.origin && 
+      !req.headers.origin.includes('localhost') &&
+      req.headers.origin !== process.env.CLIENT_URL;
+
     res.cookie('token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      secure: process.env.NODE_ENV === 'production' || isCrossOrigin,
+      sameSite: isCrossOrigin ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -89,8 +99,14 @@ export const signin = async (req, res) => {
 
 export const signout = async (req, res) => {
   try {
+    const isCrossOrigin = req.headers.origin && 
+      !req.headers.origin.includes('localhost') &&
+      req.headers.origin !== process.env.CLIENT_URL;
+
     res.cookie('token', '', {
       httpOnly: true,
+      secure: process.env.NODE_ENV === 'production' || isCrossOrigin,
+      sameSite: isCrossOrigin ? 'none' : 'lax',
       expires: new Date(0),
     });
     res.status(200).json({ message: 'Logged out successfully' });

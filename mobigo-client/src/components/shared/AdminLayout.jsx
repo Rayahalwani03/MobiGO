@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
-import { FiBarChart2, FiPackage, FiUsers, FiShoppingBag, FiStar, FiPlus } from 'react-icons/fi';
+import { FiBarChart2, FiPackage, FiUsers, FiShoppingBag, FiStar, FiPlus, FiHome } from 'react-icons/fi';
 
 const AdminLayout = ({ children }) => {
   const location = useLocation();
 
   const navItems = [
     { label: 'Dashboard', path: '/admin/dashboard', icon: FiBarChart2 },
+    { label: 'Home Page', path: '/admin/homepage', icon: FiHome },
     { label: 'Orders', path: '/admin/orders', icon: FiPackage },
     { label: 'Products', path: '/admin/products', icon: FiShoppingBag },
     { label: 'Users', path: '/admin/users', icon: FiUsers },

@@ -3,37 +3,416 @@
 @tailwind utilities;
 
 @layer base {
+  * {
+    @apply border-gray-200 dark:border-space-gray/20;
+  }
+  
+  html {
+    margin: 0 !important;
+    padding: 0 !important;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    scroll-padding-top: 0;
+  }
+  
   body {
-    @apply bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100;
+    @apply bg-nature-cloud dark:bg-space-dark text-nature-text dark:text-gray-100 font-sans antialiased transition-colors duration-300;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scroll-padding-top: 0;
+  }
+  
+  
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 100vh;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+  
+  /* Mobile touch optimization */
+  button, a, input, select, textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Prevent text size adjustment on iOS */
+  @media screen and (max-width: 768px) {
+    input, select, textarea {
+      font-size: 16px !important;
+    }
+  }
+  
+  
+  /* Light mode scrollbar - Nature theme */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-nature-cloud;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-nature-cloudDark rounded-full;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-nature-earth;
+  }
+  
+  /* Dark mode scrollbar - Aurora theme */
+  .dark ::-webkit-scrollbar-track {
+    @apply bg-space-darker;
+  }
+  
+  .dark ::-webkit-scrollbar-thumb {
+    @apply bg-space-gray rounded-full;
+  }
+  
+  .dark ::-webkit-scrollbar-thumb:hover {
+    @apply bg-space-light;
   }
 }
 
 @layer components {
+  /* Light mode - Nature theme buttons */
   .btn-primary {
-    @apply bg-[#3B82F6] hover:bg-[#2563EB] text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95;
+    @apply bg-nature-sky hover:bg-nature-skyDark text-white font-display font-semibold py-3 px-6 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg active:scale-95;
+  }
+  
+  .dark .btn-primary {
+    @apply bg-aurora-cyan hover:bg-aurora-blue text-space-dark shadow-neon-sm hover:shadow-neon;
   }
 
   .btn-secondary {
-    @apply bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-gray-100 font-semibold py-3 px-6 rounded-lg transition-all duration-200 border border-gray-300 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-600 active:scale-95;
+    @apply bg-white hover:bg-nature-cloudDark text-nature-text font-display font-semibold py-3 px-6 rounded-lg transition-all duration-300 border border-gray-300 hover:border-nature-sky active:scale-95;
+  }
+  
+  .dark .btn-secondary {
+    @apply bg-space-slate hover:bg-space-gray text-gray-100 border-space-gray hover:border-aurora-violet;
   }
 
   .btn-danger {
-    @apply bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl active:scale-95;
+    @apply bg-red-600 hover:bg-red-700 text-white font-display font-semibold py-3 px-6 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl active:scale-95;
   }
 
   .btn-outline {
-    @apply border-2 border-[#3B82F6] text-[#3B82F6] hover:bg-[#3B82F6] hover:text-white font-semibold py-3 px-6 rounded-lg transition-all duration-200 active:scale-95;
+    @apply border-2 border-nature-sky text-nature-sky hover:bg-nature-sky hover:text-white font-display font-semibold py-3 px-6 rounded-lg transition-all duration-300 active:scale-95;
+  }
+  
+  .dark .btn-outline {
+    @apply border-aurora-cyan text-aurora-cyan hover:bg-aurora-cyan hover:text-space-dark;
   }
 
   .input-field {
-    @apply w-full px-4 py-3 border border-gray-300 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-transparent transition-all duration-200;
+    @apply w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-300 rounded-lg bg-white text-nature-text placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-nature-sky focus:border-nature-sky transition-all duration-300;
+    min-height: 44px;
+  }
+  
+  .dark .input-field {
+    @apply border-space-gray bg-space-navy text-gray-100 placeholder-space-light focus:ring-aurora-cyan focus:border-aurora-cyan;
   }
 
   .card {
-    @apply bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg shadow-md p-6;
+    @apply bg-white border border-gray-200 rounded-xl shadow-sm p-6 backdrop-blur-sm;
+  }
+  
+  .dark .card {
+    @apply bg-space-navy border-space-gray shadow-space;
   }
 
   .card-hover {
-    @apply card hover:border-gray-300 dark:hover:border-gray-700 hover:shadow-lg transition-all duration-300;
+    @apply card hover:border-nature-sky hover:shadow-md transition-all duration-300;
   }
+  
+  .dark .card-hover {
+    @apply hover:border-aurora-violet hover:shadow-neon-sm;
+  }
+  
+  .glass-effect {
+    @apply bg-white/95 backdrop-blur-md border border-gray-200/80 shadow-sm;
+  }
+  
+  .dark .glass-effect {
+    @apply bg-space-navy/80 border-space-gray/50;
+  }
+  
+  /* Ensure navbar stays fixed - no scrolling */
+  nav.glass-effect,
+  #main-navbar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    transform: translate3d(0, 0, 0) !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+    will-change: auto !important;
+    margin: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    z-index: 1000 !important;
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    box-sizing: border-box !important;
+    border-top: none !important;
+    overflow: visible !important;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease !important;
+  }
+  
+  /* Mobile menu should be above navbar */
+  .mobile-menu-overlay {
+    z-index: 10000 !important;
+  }
+  
+  .mobile-menu-content {
+    z-index: 10001 !important;
+  }
+  
+  
+  .dark nav.glass-effect,
+  .dark #main-navbar {
+    background-color: rgba(15, 23, 42, 0.95) !important;
+  }
+  
+  /* Prevent any parent transforms from affecting navbar */
+  body > div > nav,
+  #root > div > nav,
+  [class*="Router"] > nav {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    transform: translate3d(0, 0, 0) !important;
+    margin: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  
+  /* Ensure no scroll affects navbar position */
+  html {
+    scroll-padding-top: 0;
+  }
+  
+  body {
+    scroll-padding-top: 0;
+  }
+  
+  /* Ensure no gap above navbar - cover entire top */
+  html, body {
+    overflow-x: hidden;
+  }
+  
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  
+  /* Ensure navbar inner container has no top spacing */
+  nav.glass-effect > div,
+  #main-navbar > div {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+  
+  .neon-text {
+    @apply text-nature-sky;
+  }
+  
+  .dark .neon-text {
+    @apply text-transparent bg-clip-text bg-gradient-to-r from-aurora-green via-aurora-cyan to-aurora-violet;
+  }
+}
+
+@layer utilities {
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes slide-in-left {
+    from {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Aurora animation */
+  @keyframes aurora-flow {
+    0%, 100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
+
+  /* Star twinkle animation */
+  @keyframes twinkle {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+  }
+
+  /* Star field animation */
+  @keyframes star-field {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-100vh);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.6s ease-out;
+  }
+
+  .animate-slide-in-left {
+    animation: slide-in-left 0.6s ease-out;
+  }
+
+  .animate-slide-in-right {
+    animation: slide-in-right 0.6s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scale-in 0.5s ease-out;
+  }
+  
+  .animate-aurora {
+    background-size: 1800% 1800%;
+    animation: aurora-flow 180s ease infinite;
+  }
+  
+  .animate-twinkle {
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  
+  .animate-star-field {
+    animation: star-field 100s linear infinite;
+  }
+}
+
+/* Aurora background effect - Dark mode only */
+.aurora-background {
+  position: fixed;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.aurora-background::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 255, 136, 0.1) 0%,
+    rgba(0, 255, 255, 0.15) 25%,
+    rgba(0, 136, 255, 0.1) 50%,
+    rgba(140, 140, 192, 0.15) 75%,
+    rgba(179, 179, 255, 0.1) 100%
+  );
+  background-size: 1800% 1800%;
+  animation: aurora-flow 180s ease infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.aurora-background > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Star field - Dark mode only */
+.star-field {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1;
+  pointer-events: none;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 3s ease-in-out infinite;
+}
+
+.star:nth-child(odd) {
+  animation-duration: 2s;
+}
+
+.star:nth-child(3n) {
+  animation-duration: 4s;
+}
+
+.star:nth-child(5n) {
+  animation-duration: 5s;
 }

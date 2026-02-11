@@ -4,6 +4,7 @@ import Navbar from './components/shared/Navbar';
 import Footer from './components/shared/Footer';
 import HelpChat from './components/shared/HelpChat';
 import ScrollToTop from './components/shared/ScrollToTop';
+import StarField from './components/shared/StarField';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetails from './pages/ProductDetails';
@@ -13,11 +14,13 @@ import SignIn from './pages/SignIn';
 import SignUp from './pages/SignUp';
 import Profile from './pages/Profile';
 import Wishlist from './pages/Wishlist';
+import ThankYou from './pages/ThankYou';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminProducts from './pages/admin/Products';
 import AdminOrders from './pages/admin/Orders';
 import AdminUsers from './pages/admin/Users';
 import AdminReviews from './pages/admin/Reviews';
+import HomePageContent from './pages/admin/HomePageContent';
 import PrivateRoute from './components/shared/PrivateRoute';
 import AdminRoute from './components/shared/AdminRoute';
 
@@ -25,15 +28,18 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-950">
-        <Navbar />
-        <main className="flex-grow">
+      <StarField />
+      <Navbar />
+      <div className="min-h-screen flex flex-col bg-nature-cloud dark:bg-space-dark transition-colors duration-300 relative pt-14 sm:pt-16">
+        <div className="aurora-background fixed inset-0 pointer-events-none dark:block hidden"></div>
+        <main className="flex-grow relative z-10">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />
             <Route path="/products/:id" element={<ProductDetails />} />
             <Route path="/cart" element={<Cart />} />
             <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/thank-you" element={<ThankYou />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />
             <Route
@@ -89,6 +95,14 @@ function App() {
               element={
                 <AdminRoute>
                   <AdminReviews />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/admin/homepage"
+              element={
+                <AdminRoute>
+                  <HomePageContent />
                 </AdminRoute>
               }
             />

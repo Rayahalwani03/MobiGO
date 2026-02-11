@@ -1,7 +1,31 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { signout } from '../../redux/slices/authSlice';
-import { FiShoppingCart, FiUser, FiLogOut, FiMenu, FiX, FiSearch, FiHeart, FiShield, FiSun, FiMoon, FiChevronDown, FiMapPin, FiPackage } from 'react-icons/fi';
+import { fetchWishlist } from '../../redux/slices/wishlistSlice';
+import { fetchCart } from '../../redux/slices/cartSlice';
+import { 
+  FiShoppingCart, 
+  FiUser, 
+  FiLogOut, 
+  FiMenu, 
+  FiX, 
+  FiSearch, 
+  FiHeart, 
+  FiShield, 
+  FiSun, 
+  FiMoon, 
+  FiChevronDown, 
+  FiMapPin, 
+  FiPackage,
+  FiHome,
+  FiGrid,
+  FiSmartphone,
+  FiZap,
+  FiLink,
+  FiHeadphones,
+  FiCpu,
+  FiArrowLeft
+} from 'react-icons/fi';
 import { useState, useEffect, useRef } from 'react';
 
 const Navbar = () => {
@@ -10,29 +34,37 @@ const Navbar = () => {
   const wishlistItems = useSelector((state) => state.wishlist?.items) || [];
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  
+  // Check if we can go back (not on homepage)
+  const canGoBack = location.pathname !== '/';
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileCategoriesOpen, setMobileCategoriesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem('darkMode');
-    return saved ? JSON.parse(saved) : false;
+    return saved ? JSON.parse(saved) : false; // Default to light mode
   });
   const dropdownRef = useRef(null);
   const categoriesRef = useRef(null);
+  const searchRef = useRef(null);
 
   const cartItemCount = products?.reduce((sum, item) => sum + item.quantity, 0) || 0;
   const wishlistCount = wishlistItems?.length || 0;
 
   const categories = [
-    { name: 'Mobile Phones', value: 'smartphone' },
-    { name: 'Phone Cases', value: 'case' },
-    { name: 'Chargers & Power', value: 'charger' },
-    { name: 'Cables', value: 'cable' },
-    { name: 'Audio', value: 'audio' },
-    { name: 'Screen Protection', value: 'screen' },
-    { name: 'Smart Accessories', value: 'smart' },
-    { name: 'Storage & SIM', value: 'storage' },
+    { name: 'Mobile Phones', value: 'smartphone', icon: FiSmartphone },
+    { name: 'Phone Cases', value: 'case', icon: FiPackage },
+    { name: 'Chargers & Power', value: 'charger', icon: FiZap },
+    { name: 'Cables', value: 'cable', icon: FiLink },
+    { name: 'Audio', value: 'audio', icon: FiHeadphones },
+    { name: 'Screen Protection', value: 'screen', icon: FiShield },
+    { name: 'Smart Accessories', value: 'smart', icon: FiCpu },
+    { name: 'Storage & SIM', value: 'storage', icon: FiPackage },
   ];
 
   useEffect(() => {
@@ -43,6 +75,14 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Fetch wishlist and cart when user is authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      dispatch(fetchWishlist());
+      dispatch(fetchCart());
+    }
+  }, [dispatch, isAuthenticated]);
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -50,6 +90,9 @@ const Navbar = () => {
       }
       if (categoriesRef.current && !categoriesRef.current.contains(event.target)) {
         setCategoriesOpen(false);
+      }
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setSearchOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -65,44 +108,188 @@ const Navbar = () => {
     }
   }, [isDarkMode]);
 
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
+
   const handleSignout = async () => {
     await dispatch(signout());
     navigate('/');
     setProfileDropdownOpen(false);
   };
 
-  return (
-    <nav 
-      className={`bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 sticky top-0 z-50 transition-all duration-300 ${
-        scrolled ? 'opacity-95 shadow-sm' : 'opacity-100'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Row: Logo left --- Theme, Wishlist, Profile right */}
-        <div className="flex items-center justify-between h-12 border-b border-gray-200 dark:border-gray-800">
-          <Link to="/" className="text-2xl font-bold text-gray-900 dark:text-white">
-            MobieGO
-          </Link>
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
+      setSearchQuery('');
+      setSearchOpen(false);
+    }
+  };
 
-          <div className="flex items-center space-x-1">
-            {/* Theme Toggle */}
-            <button 
-              onClick={() => setIsDarkMode(!isDarkMode)}
-              className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
-              aria-label="Toggle theme"
+  return (
+    <>
+    <nav 
+      className={`glass-effect fixed top-0 left-0 right-0 z-[100] transition-shadow duration-300 ${
+        scrolled 
+          ? 'shadow-md dark:shadow-space border-b border-gray-200 dark:border-space-gray/50' 
+          : 'border-b border-gray-200/50 dark:border-space-gray/30'
+      }`}
+      id="main-navbar"
+      style={{ 
+        position: 'fixed', 
+        top: 0, 
+        left: 0, 
+        right: 0,
+        width: '100%',
+        zIndex: 1000,
+        transform: 'translate3d(0, 0, 0)',
+        willChange: 'auto',
+        margin: 0,
+        marginTop: 0,
+        padding: 0,
+        paddingTop: 0,
+        boxSizing: 'border-box',
+        maxWidth: '100vw',
+        overflow: 'visible'
+      }}
+    >
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8" style={{ marginTop: 0, paddingTop: 0 }}>
+        {/* Main Navigation Bar */}
+        <div className="flex items-center justify-between h-16 gap-2 sm:gap-4" style={{ marginTop: 0, paddingTop: 0 }}>
+          {/* Back Button and Logo */}
+          <div className="flex items-center space-x-2 sm:space-x-3">
+            {canGoBack && (
+              <button
+                onClick={() => {
+                  if (window.history.length > 1) {
+                    navigate(-1);
+                  } else {
+                    navigate('/');
+                  }
+                }}
+                className="p-2 text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 rounded-lg transition-colors touch-manipulation"
+                style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                aria-label="Go back"
+                title="Go back"
+              >
+                <FiArrowLeft className="w-5 h-5" />
+              </button>
+            )}
+            <Link 
+              to="/" 
+              className="flex items-center space-x-2 group"
             >
-              {isDarkMode ? <FiSun className="w-[18px] h-[18px]" /> : <FiMoon className="w-[18px] h-[18px]" />}
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-nature-sky to-nature-leaf dark:from-aurora-cyan dark:to-aurora-violet rounded-lg flex items-center justify-center shadow-nature dark:shadow-neon-sm group-hover:shadow-lg dark:group-hover:shadow-neon transition-all">
+                <FiGrid className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+              </div>
+              <span className="text-lg sm:text-xl font-display font-bold text-nature-sky dark:neon-text hidden xs:block">
+                MobiGO
+              </span>
+            </Link>
+          </div>
+
+          {/* Desktop Navigation Links */}
+          <div className="hidden lg:flex items-center space-x-1 flex-1 justify-center">
+            <Link
+              to="/"
+              className="px-4 py-2 text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan transition-colors font-medium rounded-lg hover:bg-nature-cloudDark dark:hover:bg-space-slate/50"
+            >
+              Home
+            </Link>
+            <div className="relative" ref={categoriesRef}>
+              <button
+                onClick={() => setCategoriesOpen(!categoriesOpen)}
+                className="px-4 py-2 text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan transition-colors font-medium rounded-lg hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 flex items-center space-x-1"
+              >
+                <span>Categories</span>
+                <FiChevronDown className={`w-4 h-4 transition-transform ${categoriesOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {categoriesOpen && (
+                <div className="absolute top-full left-0 mt-2 w-64 glass-effect rounded-xl shadow-lg dark:shadow-space border border-gray-200 dark:border-space-gray/50 py-2 z-50">
+                  <div className="grid grid-cols-2 gap-1 p-2">
+                    {categories.map((cat) => {
+                      return (
+                        <Link
+                          key={cat.value}
+                          to={`/products?category=${cat.value}`}
+                          onClick={() => setCategoriesOpen(false)}
+                          className="px-3 py-2 text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 rounded-lg transition-colors"
+                        >
+                          <span className="text-sm">{cat.name}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+            <Link
+              to="/products"
+              className="px-4 py-2 text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan transition-colors font-medium rounded-lg hover:bg-nature-cloudDark dark:hover:bg-space-slate/50"
+            >
+              All Products
+            </Link>
+          </div>
+
+          {/* Search Bar - Desktop */}
+          <div className="hidden md:flex flex-1 max-w-md mx-4" ref={searchRef}>
+            <form onSubmit={handleSearchSubmit} className="relative w-full">
+              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-space-light w-5 h-5" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products..."
+                className="w-full pl-10 pr-4 py-2 bg-white dark:bg-space-slate border border-gray-300 dark:border-space-gray rounded-lg text-nature-text dark:text-gray-100 placeholder-gray-500 dark:placeholder-space-light focus:outline-none focus:ring-2 focus:ring-nature-sky dark:focus:ring-aurora-cyan focus:border-nature-sky dark:focus:border-aurora-cyan transition-all"
+              />
+            </form>
+          </div>
+
+          {/* Right Side Actions */}
+          <div className="flex items-center space-x-2">
+            {/* Mobile Search Button */}
+            <button
+              onClick={() => setSearchOpen(!searchOpen)}
+              className="md:hidden p-3 text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 rounded-lg transition-colors touch-manipulation"
+              aria-label="Search"
+              style={{ minWidth: '44px', minHeight: '44px' }}
+            >
+              <FiSearch className="w-5 h-5" />
             </button>
 
             {/* Wishlist */}
             <Link
               to="/wishlist"
-              className="relative text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="relative p-3 text-nature-text dark:text-gray-300 hover:text-red-500 dark:hover:text-aurora-magenta hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 rounded-lg transition-colors touch-manipulation"
+              style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
-              <FiHeart className="w-[18px] h-[18px]" />
+              <FiHeart className="w-5 h-5" />
               {wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-red-500 dark:bg-aurora-magenta text-white dark:text-space-dark text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-md dark:shadow-neon-sm">
                   {wishlistCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Cart */}
+            <Link
+              to="/cart"
+              className="relative p-3 text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 rounded-lg transition-colors touch-manipulation"
+              style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            >
+              <FiShoppingCart className="w-5 h-5" />
+              {cartItemCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-nature-sky dark:bg-aurora-cyan text-white dark:text-space-dark text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center shadow-md dark:shadow-neon-sm">
+                  {cartItemCount}
                 </span>
               )}
             </Link>
@@ -112,21 +299,34 @@ const Navbar = () => {
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                  className="p-3 text-gray-700 dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 rounded-lg transition-colors touch-manipulation"
+                  style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <FiUser className="w-[18px] h-[18px]" />
+                  <FiUser className="w-5 h-5" />
                 </button>
                 {profileDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-52 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl py-2 z-50">
-                    {/* User info */}
-                    <div className="px-4 py-2 border-b border-gray-200 dark:border-gray-700 mb-1">
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{user?.username}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
+                  <div className="absolute right-0 mt-2 w-56 glass-effect rounded-xl shadow-lg dark:shadow-space border border-gray-200 dark:border-space-gray/50 py-2 z-50">
+                    <div className="px-4 py-3 border-b border-gray-200 dark:border-space-gray/50 mb-1">
+                      <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 truncate">{user?.username}</p>
+                      <p className="text-xs text-gray-500 dark:text-space-light truncate">{user?.email}</p>
                     </div>
+                    {user?.role === 'admin' && (
+                      <>
+                        <Link
+                          to="/admin/dashboard"
+                          onClick={() => setProfileDropdownOpen(false)}
+                          className="flex items-center space-x-2 px-4 py-2 text-nature-sky dark:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors"
+                        >
+                          <FiShield className="w-4 h-4" />
+                          <span>Admin Panel</span>
+                        </Link>
+                        <div className="border-t border-gray-200 dark:border-space-gray/50 my-1"></div>
+                      </>
+                    )}
                     <Link
                       to="/profile"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition-colors flex items-center space-x-2"
+                      className="flex items-center space-x-2 px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors"
                     >
                       <FiUser className="w-4 h-4" />
                       <span>Profile</span>
@@ -134,7 +334,7 @@ const Navbar = () => {
                     <Link
                       to="/profile?tab=orders"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition-colors flex items-center space-x-2"
+                      className="flex items-center space-x-2 px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors"
                     >
                       <FiPackage className="w-4 h-4" />
                       <span>My Orders</span>
@@ -142,28 +342,15 @@ const Navbar = () => {
                     <Link
                       to="/profile?tab=addresses"
                       onClick={() => setProfileDropdownOpen(false)}
-                      className="px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-white transition-colors flex items-center space-x-2"
+                      className="flex items-center space-x-2 px-4 py-2 text-gray-700 dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors"
                     >
                       <FiMapPin className="w-4 h-4" />
                       <span>Addresses</span>
                     </Link>
-                    {user?.role === 'admin' && (
-                      <>
-                        <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
-                        <Link
-                          to="/admin/dashboard"
-                          onClick={() => setProfileDropdownOpen(false)}
-                          className="px-4 py-2 text-[#3B82F6] hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-[#2563EB] transition-colors flex items-center space-x-2"
-                        >
-                          <FiShield className="w-4 h-4" />
-                          <span>Admin Panel</span>
-                        </Link>
-                      </>
-                    )}
-                    <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
+                    <div className="border-t border-gray-200 dark:border-space-gray/50 my-1"></div>
                     <button
                       onClick={handleSignout}
-                      className="w-full text-left px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-red-50 dark:hover:bg-red-900/30 hover:text-red-600 transition-colors flex items-center space-x-2"
+                      className="w-full text-left flex items-center space-x-2 px-4 py-2 text-nature-text dark:text-gray-300 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-space-slate/50 transition-colors"
                     >
                       <FiLogOut className="w-4 h-4" />
                       <span>Logout</span>
@@ -174,123 +361,185 @@ const Navbar = () => {
             ) : (
               <Link
                 to="/signin"
-                className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                className="px-4 py-3 bg-nature-sky dark:bg-aurora-cyan hover:bg-blue-500 dark:hover:bg-aurora-blue text-white dark:text-space-dark font-semibold rounded-lg transition-all shadow-md dark:shadow-neon-sm hover:shadow-lg dark:hover:shadow-neon touch-manipulation text-sm sm:text-base"
+                style={{ minHeight: '44px', display: 'flex', alignItems: 'center' }}
               >
-                <FiUser className="w-[18px] h-[18px]" />
+                Sign In
               </Link>
             )}
-          </div>
-        </div>
 
-        {/* Bottom Row: Categories, Search, Cart */}
-        <div className="flex items-center h-14 gap-3">
-          {/* Categories Button with Dropdown */}
-          <div className="relative" ref={categoriesRef}>
-            <button
-              onClick={() => setCategoriesOpen(!categoriesOpen)}
-              className="bg-[#3B82F6] hover:bg-[#2563EB] text-white px-4 py-2 flex items-center space-x-2 transition-colors rounded"
+            {/* Theme Toggle */}
+            <button 
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              className="p-3 text-gray-700 dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 rounded-lg transition-colors touch-manipulation"
+              aria-label="Toggle theme"
+              style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
-              <FiMenu className="w-5 h-5" />
-              <span className="font-medium hidden sm:inline">Categories</span>
-              <FiChevronDown className={`w-4 h-4 transition-transform ${categoriesOpen ? 'rotate-180' : ''}`} />
+              {isDarkMode ? <FiSun className="w-5 h-5" /> : <FiMoon className="w-5 h-5" />}
             </button>
 
-            {categoriesOpen && (
-              <div className="absolute left-0 mt-2 w-56 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl py-2 z-50">
-                <Link
-                  to="/products"
-                  onClick={() => setCategoriesOpen(false)}
-                  className="block px-4 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-[#3B82F6] transition-colors font-medium"
-                >
-                  All Products
-                </Link>
-                <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.value}
-                    to={`/products?category=${cat.value}`}
-                    onClick={() => setCategoriesOpen(false)}
-                    className="block px-4 py-2.5 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-[#3B82F6] transition-colors"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
-              </div>
-            )}
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden p-3 text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 rounded-lg transition-colors touch-manipulation"
+              aria-label="Menu"
+              style={{ minWidth: '44px', minHeight: '44px' }}
+            >
+              {mobileMenuOpen ? <FiX className="w-6 h-6" /> : <FiMenu className="w-6 h-6" />}
+            </button>
           </div>
-
-          {/* Search Bar */}
-          <div className="flex-1 max-w-2xl">
-            <div className="relative">
-              <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-              <input
-                type="text"
-                placeholder="Search"
-                className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 pl-10 pr-4 py-2 text-gray-900 dark:text-gray-100 placeholder-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-transparent"
-              />
-            </div>
-          </div>
-
-          {/* Cart Section */}
-          <Link
-            to="/cart"
-            className="flex items-center justify-between bg-gray-100 dark:bg-gray-800 px-4 py-2 min-w-[160px] hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors rounded"
-          >
-            <div className="flex items-center space-x-2">
-              <FiShoppingCart className="w-5 h-5 text-gray-700 dark:text-gray-300" />
-              <span className="font-medium text-gray-700 dark:text-gray-300 hidden sm:inline">My cart</span>
-            </div>
-            {cartItemCount > 0 && (
-              <span className="bg-[#3B82F6] text-white text-sm font-bold rounded-full w-6 h-6 flex items-center justify-center ml-2">
-                {cartItemCount}
-              </span>
-            )}
-          </Link>
-
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-gray-600 dark:text-gray-400"
-          >
-            {mobileMenuOpen ? (
-              <FiX className="w-6 h-6" />
-            ) : (
-              <FiMenu className="w-6 h-6" />
-            )}
-          </button>
         </div>
 
-        {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-gray-200 dark:border-gray-800">
-            <div className="flex flex-col space-y-4">
-              <Link
-                to="/products"
-                className="text-gray-700 dark:text-gray-300 hover:text-[#3B82F6] transition-colors duration-200 py-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Products
-              </Link>
-              <Link
-                to="/wishlist"
-                className="text-gray-700 dark:text-gray-300 hover:text-[#3B82F6] transition-colors duration-200 py-2"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Wishlist
-              </Link>
-              {isAuthenticated && user?.role === 'admin' && (
-                <Link
-                  to="/admin/dashboard"
-                  className="text-gray-700 dark:text-gray-300 hover:text-[#3B82F6] transition-colors duration-200 py-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Admin
-                </Link>
-              )}
-            </div>
+        {/* Mobile Search Bar */}
+        {searchOpen && (
+          <div className="md:hidden pb-4">
+            <form onSubmit={handleSearchSubmit} className="relative">
+              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-space-light w-5 h-5" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products..."
+                className="w-full pl-10 pr-4 py-2 bg-white dark:bg-space-slate border border-gray-300 dark:border-space-gray rounded-lg text-nature-text dark:text-gray-100 placeholder-gray-500 dark:placeholder-space-light focus:outline-none focus:ring-2 focus:ring-nature-sky dark:focus:ring-aurora-cyan focus:border-nature-sky dark:focus:border-aurora-cyan transition-all"
+                autoFocus
+              />
+            </form>
           </div>
         )}
+
       </div>
     </nav>
+    
+    {/* Mobile Menu - Slide-in drawer from left */}
+    <div 
+      className={`mobile-menu-overlay fixed inset-0 bg-black/50 backdrop-blur-sm lg:hidden transition-opacity duration-300 ${
+        mobileMenuOpen ? 'opacity-100 z-[10000]' : 'opacity-0 -z-10 pointer-events-none'
+      }`}
+      onClick={() => setMobileMenuOpen(false)}
+      style={{ zIndex: mobileMenuOpen ? 10000 : -1 }}
+    />
+    <div 
+      className={`mobile-menu-content lg:hidden fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white dark:bg-space-dark shadow-2xl overflow-y-auto transition-transform duration-300 ease-out ${
+        mobileMenuOpen ? 'translate-x-0 z-[10001]' : '-translate-x-full z-[10001]'
+      }`}
+      style={{ zIndex: 10001 }}
+    >
+      {/* Header with close button */}
+      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-space-gray/50 bg-white dark:bg-space-dark sticky top-0 z-10">
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-gradient-to-br from-nature-sky to-nature-leaf dark:from-aurora-cyan dark:to-aurora-violet rounded-lg flex items-center justify-center">
+            <FiGrid className="w-5 h-5 text-white" />
+          </div>
+          <span className="text-lg font-display font-bold text-nature-sky dark:neon-text">MobiGO</span>
+        </div>
+        <button
+          onClick={() => setMobileMenuOpen(false)}
+          className="p-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-space-slate rounded-lg transition-colors touch-manipulation"
+          style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <FiX className="w-6 h-6" />
+        </button>
+      </div>
+
+      <div className="flex flex-col py-2">
+        {/* Main Navigation */}
+        <Link
+          to="/"
+          onClick={() => setMobileMenuOpen(false)}
+          className="flex items-center space-x-3 px-6 py-4 text-gray-700 dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors text-base font-medium"
+        >
+          <FiHome className="w-5 h-5" />
+          <span>Home</span>
+        </Link>
+        
+        <Link
+          to="/products"
+          onClick={() => setMobileMenuOpen(false)}
+          className="flex items-center space-x-3 px-6 py-4 text-gray-700 dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors text-base font-medium"
+        >
+          <FiGrid className="w-5 h-5" />
+          <span>All Products</span>
+        </Link>
+
+        {/* Collapsible Categories */}
+        <button
+          onClick={() => setMobileCategoriesOpen(!mobileCategoriesOpen)}
+          className="flex items-center justify-between px-6 py-4 text-gray-700 dark:text-gray-300 hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors text-base font-medium"
+        >
+          <div className="flex items-center space-x-3">
+            <FiGrid className="w-5 h-5" />
+            <span>Categories</span>
+          </div>
+          <FiChevronDown className={`w-5 h-5 transition-transform duration-200 ${mobileCategoriesOpen ? 'rotate-180' : ''}`} />
+        </button>
+        
+        {mobileCategoriesOpen && (
+          <div className="bg-gray-50 dark:bg-space-navy">
+            {categories.map((cat) => {
+              return (
+                <Link
+                  key={cat.value}
+                  to={`/products?category=${cat.value}`}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setMobileCategoriesOpen(false);
+                  }}
+                  className="block px-12 py-3 text-gray-600 dark:text-gray-400 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors text-sm"
+                >
+                  {cat.name}
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
+        {/* User Section */}
+        <div className="border-t border-gray-200 dark:border-space-gray/50 mt-2 pt-2">
+          {isAuthenticated ? (
+            <>
+              {user?.role === 'admin' && (
+                <Link
+                  to="/admin/dashboard"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center space-x-3 px-6 py-4 text-nature-sky dark:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors text-base font-medium"
+                >
+                  <FiShield className="w-5 h-5" />
+                  <span>Admin Panel</span>
+                </Link>
+              )}
+              <Link
+                to="/profile"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center space-x-3 px-6 py-4 text-gray-700 dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan hover:bg-nature-cloudDark dark:hover:bg-space-slate/50 transition-colors text-base font-medium"
+              >
+                <FiUser className="w-5 h-5" />
+                <span>My Account</span>
+              </Link>
+              <button
+                onClick={() => {
+                  handleSignout();
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full text-left flex items-center space-x-3 px-6 py-4 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-space-slate/50 transition-colors text-base font-medium"
+              >
+                <FiLogOut className="w-5 h-5" />
+                <span>Logout</span>
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/signin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center justify-center space-x-2 px-6 py-4 bg-nature-sky dark:bg-aurora-cyan text-white dark:text-space-dark font-semibold rounded-lg mx-4 my-2 transition-all shadow-md dark:shadow-neon-sm"
+            >
+              <FiUser className="w-5 h-5" />
+              <span>Sign In</span>
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+    </>
   );
 };
 

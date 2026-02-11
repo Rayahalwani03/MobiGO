@@ -7,6 +7,7 @@ import Loading from '../components/shared/Loading';
 import Input from '../components/shared/Input';
 import Button from '../components/shared/Button';
 import { FiSearch, FiFilter, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import Select from '../components/shared/Select';
 
 const Products = () => {
   const dispatch = useDispatch();
@@ -73,10 +74,10 @@ const Products = () => {
   ];
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen">
+    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="mb-10">
-          <h1 className="text-5xl font-bold mb-8 bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-clip-text text-transparent">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 sm:mb-8 bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-clip-text text-transparent">
             {filters.category 
               ? allCategories.find(c => c.value === filters.category)?.label || 'Products' 
               : 'All Products'}
@@ -106,36 +107,26 @@ const Products = () => {
           {showFilters && (
             <div className="card mb-6">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Category</label>
-                  <select
-                    value={filters.category}
-                    onChange={(e) => handleFilterChange('category', e.target.value)}
-                    className="input-field"
-                  >
-                    <option value="">All Categories</option>
-                    {allCategories.map((cat) => (
-                      <option key={cat.value} value={cat.value}>
-                        {cat.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Brand</label>
-                  <select
-                    value={filters.brand}
-                    onChange={(e) => handleFilterChange('brand', e.target.value)}
-                    className="input-field"
-                  >
-                    <option value="">All Brands</option>
-                    {brands.map((brand) => (
-                      <option key={brand} value={brand}>
-                        {brand}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <Select
+                  label="Category"
+                  value={filters.category}
+                  onChange={(e) => handleFilterChange('category', e.target.value)}
+                  options={[
+                    { label: 'All Categories', value: '' },
+                    ...allCategories.map(cat => ({ label: cat.label, value: cat.value }))
+                  ]}
+                  placeholder="All Categories"
+                />
+                <Select
+                  label="Brand"
+                  value={filters.brand}
+                  onChange={(e) => handleFilterChange('brand', e.target.value)}
+                  options={[
+                    { label: 'All Brands', value: '' },
+                    ...brands.map(brand => ({ label: brand, value: brand }))
+                  ]}
+                  placeholder="All Brands"
+                />
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Min Price</label>
                   <Input

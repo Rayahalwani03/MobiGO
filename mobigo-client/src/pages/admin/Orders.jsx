@@ -6,6 +6,7 @@ import AdminLayout from '../../components/shared/AdminLayout';
 import { toast } from 'react-hot-toast';
 import moment from 'moment';
 import { FiSearch, FiFilter } from 'react-icons/fi';
+import Select from '../../components/shared/Select';
 
 const AdminOrders = () => {
   const dispatch = useDispatch();
@@ -87,28 +88,32 @@ const AdminOrders = () => {
               className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
             />
           </div>
-          <select
+          <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
-          >
-            <option value="all">All Statuses</option>
-            <option value="pending">Pending</option>
-            <option value="processing">Processing</option>
-            <option value="shipped">Shipped</option>
-            <option value="delivered">Delivered</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          <select
+            options={[
+              { label: 'All Statuses', value: 'all' },
+              { label: 'Pending', value: 'pending' },
+              { label: 'Processing', value: 'processing' },
+              { label: 'Shipped', value: 'shipped' },
+              { label: 'Delivered', value: 'delivered' },
+              { label: 'Cancelled', value: 'cancelled' },
+            ]}
+            placeholder="All Statuses"
+            className="min-w-[150px]"
+          />
+          <Select
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
-          >
-            <option value="all">All Time</option>
-            <option value="today">Today</option>
-            <option value="week">This Week</option>
-            <option value="month">This Month</option>
-          </select>
+            options={[
+              { label: 'All Time', value: 'all' },
+              { label: 'Today', value: 'today' },
+              { label: 'This Week', value: 'week' },
+              { label: 'This Month', value: 'month' },
+            ]}
+            placeholder="All Time"
+            className="min-w-[150px]"
+          />
         </div>
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">{filteredOrders.length} order{filteredOrders.length !== 1 ? 's' : ''} found</p>
       </div>

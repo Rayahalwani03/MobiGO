@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { getMe } from '../redux/slices/authSlice';
 import { fetchOrders } from '../redux/slices/orderSlice';
 import Input from '../components/shared/Input';
+import Select from '../components/shared/Select';
 import Button from '../components/shared/Button';
 import Loading from '../components/shared/Loading';
 import moment from 'moment';
@@ -236,7 +237,7 @@ const Profile = () => {
   ];
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen">
+    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen w-full">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="flex items-center space-x-4 mb-8">
@@ -289,11 +290,11 @@ const Profile = () => {
             <form onSubmit={handleProfileUpdate} className="space-y-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Phone Number</label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <select
                     value={countryCode}
                     onChange={(e) => setCountryCode(e.target.value)}
-                    className="border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] w-48"
+                    className="border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] w-full sm:w-48"
                   >
                     {countryCodes.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -398,18 +399,14 @@ const Profile = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <Input label="City" value={addressForm.city} onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })} required />
                     <Input label="Postal Code" value={addressForm.postalCode} onChange={(e) => setAddressForm({ ...addressForm, postalCode: e.target.value })} required />
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Country</label>
-                      <select
-                        value={addressForm.country}
-                        onChange={(e) => setAddressForm({ ...addressForm, country: e.target.value })}
-                        className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
-                      >
-                        {countryList.map((c) => (
-                          <option key={c} value={c}>{c}</option>
-                        ))}
-                      </select>
-                    </div>
+                    <Select
+                      label="Country"
+                      value={addressForm.country}
+                      onChange={(e) => setAddressForm({ ...addressForm, country: e.target.value })}
+                      options={countryList.map(c => ({ label: c, value: c }))}
+                      placeholder="Select country"
+                      required
+                    />
                   </div>
                   <Input label="Phone (optional)" value={addressForm.phoneNumber} onChange={(e) => setAddressForm({ ...addressForm, phoneNumber: e.target.value })} />
                   <label className="flex items-center space-x-2 cursor-pointer">

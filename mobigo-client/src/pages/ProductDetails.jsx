@@ -120,7 +120,7 @@ const ProductDetails = () => {
   }
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen">
+    <div className="bg-gray-50 dark:bg-gray-950 min-h-screen w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <button
           onClick={() => navigate(-1)}
@@ -130,13 +130,13 @@ const ProductDetails = () => {
           <span className="font-semibold">Back</span>
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12 mb-10 sm:mb-16">
           <div>
-            <div className="mb-6 bg-white rounded-2xl overflow-hidden border border-gray-200">
+            <div className="mb-4 sm:mb-6 bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800">
               <img
                 src={currentProduct.images?.[selectedImage] || '/placeholder-phone.jpg'}
                 alt={currentProduct.name}
-                className="w-full h-[500px] object-contain"
+                className="w-full h-[280px] sm:h-[400px] lg:h-[500px] object-contain"
               />
             </div>
             {currentProduct.images?.length > 1 && (
@@ -160,7 +160,7 @@ const ProductDetails = () => {
 
           <div>
             <div className="flex items-start justify-between gap-4">
-              <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-3">{currentProduct.name}</h1>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">{currentProduct.name}</h1>
               <button
                 onClick={handleToggleWishlist}
                 className={`flex-shrink-0 p-3 rounded-xl border-2 transition-all ${
@@ -193,7 +193,7 @@ const ProductDetails = () => {
               </span>
             </div>
 
-            <p className="text-4xl font-bold bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-clip-text text-transparent mb-6">
+            <p className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-clip-text text-transparent mb-4 sm:mb-6">
               ${currentProduct.price}
             </p>
 
@@ -226,12 +226,12 @@ const ProductDetails = () => {
               )}
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               <Button
                 onClick={handleAddToCart}
                 disabled={currentProduct.stock === 0}
                 variant="secondary"
-                className="flex-1 flex items-center justify-center space-x-2 py-4 text-lg border-2 border-[#3B82F6] text-[#3B82F6] hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                className="flex-1 flex items-center justify-center space-x-2 py-3 sm:py-4 text-base sm:text-lg border-2 border-[#3B82F6] text-[#3B82F6] hover:bg-blue-50 dark:hover:bg-blue-900/20"
               >
                 <FiShoppingCart className="w-5 h-5" />
                 <span>Add to Cart</span>
@@ -239,7 +239,7 @@ const ProductDetails = () => {
               <Button
                 onClick={handleBuyNow}
                 disabled={currentProduct.stock === 0}
-                className="flex-1 flex items-center justify-center space-x-2 py-4 text-lg bg-gradient-to-r from-[#3B82F6] to-[#2563EB] hover:from-[#2563EB] hover:to-[#1D4ED8]"
+                className="flex-1 flex items-center justify-center space-x-2 py-3 sm:py-4 text-base sm:text-lg bg-gradient-to-r from-[#3B82F6] to-[#2563EB] hover:from-[#2563EB] hover:to-[#1D4ED8]"
               >
                 <FiZap className="w-5 h-5" />
                 <span>Buy Now</span>
@@ -274,7 +274,7 @@ const ProductDetails = () => {
         </div>
 
         <div className="mb-16">
-          <h2 className="text-3xl font-bold mb-6 text-gray-900">Specifications</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-6 text-gray-900 dark:text-white">Specifications</h2>
           <div className="card">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {Object.entries(currentProduct.specifications || {}).map(([key, value]) => (
@@ -293,7 +293,7 @@ const ProductDetails = () => {
 
         <div>
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold text-gray-900">Reviews</h2>
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">Reviews</h2>
             {isAuthenticated && (
               <Button 
                 onClick={() => setShowReviewForm(!showReviewForm)}
