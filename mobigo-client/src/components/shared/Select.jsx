@@ -51,6 +51,11 @@ const Select = ({
         <button
           type="button"
           onClick={() => !disabled && setIsOpen(!isOpen)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setIsOpen(false);
+            }
+          }}
           disabled={disabled}
           className={`
             w-full px-4 py-3 
@@ -66,8 +71,12 @@ const Select = ({
               ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed' 
               : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 hover:border-nature-sky dark:hover:border-aurora-cyan cursor-pointer'
             }
-            focus:outline-none
+            focus:outline-none focus:ring-offset-2
           `}
+          aria-expanded={isOpen}
+          aria-haspopup="listbox"
+          aria-label={label || placeholder || 'Select option'}
+          aria-describedby={error ? `${props.id || 'select'}-error` : undefined}
           {...props}
         >
           <span className={selectedOption ? '' : 'text-gray-400 dark:text-gray-500'}>
@@ -79,12 +88,17 @@ const Select = ({
           <FiChevronDown 
             className={`w-5 h-5 text-gray-400 dark:text-gray-500 transition-transform duration-200 ${
               isOpen ? 'rotate-180' : ''
-            }`} 
+            }`}
+            aria-hidden="true"
           />
         </button>
 
         {isOpen && !disabled && (
-          <div className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg dark:shadow-space max-h-60 overflow-auto">
+          <div 
+            className="absolute z-50 w-full mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg dark:shadow-space max-h-60 overflow-auto"
+            role="listbox"
+            aria-label={label || 'Options'}
+          >
             {options.length === 0 ? (
               <div className="px-4 py-3 text-sm text-gray-500 dark:text-gray-400 text-center">
                 No options available
@@ -100,9 +114,16 @@ const Select = ({
                     key={index}
                     type="button"
                     onClick={() => handleSelect(optionValue)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelect(optionValue);
+                      }
+                    }}
                     className={`
                       w-full px-4 py-2.5 text-left text-sm
                       transition-colors duration-150
+                      focus:outline-none focus:ring-2 focus:ring-nature-sky dark:focus:ring-aurora-cyan focus:ring-offset-2
                       ${isSelected
                         ? 'bg-nature-sky dark:bg-aurora-cyan text-white dark:text-space-dark font-medium'
                         : 'text-gray-700 dark:text-gray-300 hover:bg-nature-cloudDark dark:hover:bg-space-slate/50'
@@ -110,6 +131,9 @@ const Select = ({
                       ${index === 0 ? 'rounded-t-lg' : ''}
                       ${index === options.length - 1 ? 'rounded-b-lg' : ''}
                     `}
+                    role="option"
+                    aria-selected={isSelected}
+                    aria-label={optionLabel}
                   >
                     {optionLabel}
                   </button>
@@ -119,7 +143,16 @@ const Select = ({
           </div>
         )}
       </div>
-      {error && <p className="mt-2 text-sm text-red-500 font-medium">{error}</p>}
+      {error && (
+        <p 
+          id={props.id ? `${props.id}-error` : 'select-error'}
+          className="mt-2 text-sm text-red-500 font-medium"
+          role="alert"
+          aria-live="polite"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 };

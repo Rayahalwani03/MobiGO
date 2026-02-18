@@ -23,7 +23,9 @@ const AdminUsers = () => {
       setUsers(data);
       setLoading(false);
     } catch (error) {
-      console.error('Failed to fetch users:', error);
+      if (import.meta.env.DEV) {
+        console.error('Failed to fetch users:', error);
+      }
       setLoading(false);
     }
   };

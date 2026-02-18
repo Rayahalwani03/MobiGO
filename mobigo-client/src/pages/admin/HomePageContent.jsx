@@ -50,7 +50,9 @@ const HomePageContent = () => {
       setCategoryImages(data.categoryImages || []);
       setLoading(false);
     } catch (error) {
-      console.error('Failed to fetch home page content:', error);
+      if (import.meta.env.DEV) {
+        console.error('Failed to fetch home page content:', error);
+      }
       // Use default values if API fails
       setCarouselSlides([
         {

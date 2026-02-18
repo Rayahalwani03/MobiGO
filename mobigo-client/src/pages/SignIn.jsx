@@ -44,38 +44,42 @@ const SignIn = () => {
       <div className="max-w-md w-full">
         <div className="card">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center">
-              <span className="h-px w-12 bg-gray-300 mr-4"></span>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center">
+              <span className="h-px w-12 bg-gray-300 mr-4" aria-hidden="true"></span>
               Login
-              <span className="h-px w-12 bg-gray-300 ml-4"></span>
-            </h2>
+              <span className="h-px w-12 bg-gray-300 ml-4" aria-hidden="true"></span>
+            </h1>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6" aria-label="Sign in form" noValidate>
             <Input
-              label="Email*"
+              label="Email"
               type="email"
               name="email"
               value={formData.email}
               onChange={handleChange}
               variant="underlined"
               required
+              aria-required="true"
+              autoComplete="email"
             />
             <Input
-              label="Password*"
+              label="Password"
               type="password"
               name="password"
               value={formData.password}
               onChange={handleChange}
               variant="underlined"
               required
+              aria-required="true"
+              autoComplete="current-password"
             />
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3" role="alert" aria-live="assertive">
                 <p className="text-red-600 text-sm font-medium">{error}</p>
               </div>
             )}
-            <Button type="submit" disabled={loading} variant="outline" className="w-full">
+            <Button type="submit" disabled={loading} variant="outline" className="w-full" aria-label={loading ? "Signing in..." : "Sign in"}>
               {loading ? (
                 <span className="flex items-center justify-center">
                   <Loading size="sm" />

@@ -61,7 +61,9 @@ const Dashboard = () => {
       setRecentOrders(ordersRes.data.slice(0, 5));
       setLoading(false);
     } catch (error) {
-      console.error('Failed to fetch stats:', error);
+      if (import.meta.env.DEV) {
+        console.error('Failed to fetch stats:', error);
+      }
       setLoading(false);
     }
   };

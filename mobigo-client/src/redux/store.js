@@ -16,7 +16,10 @@ const persistConfig = {
   migrate: (state) => {
     // redux-persist expects a Promise here
     if (state && (state.user || state.theme)) {
-      console.log('Clearing old persisted state structure');
+      // Silent migration in production
+      if (import.meta.env.DEV) {
+        console.log('Clearing old persisted state structure');
+      }
       return Promise.resolve(undefined); // Clear old state
     }
     return Promise.resolve(state);

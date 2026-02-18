@@ -82,8 +82,8 @@ const Checkout = () => {
     return (
       <div className="bg-gray-50 dark:bg-gray-950 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-          <p className="text-gray-500 mb-6 text-lg">Your cart is empty</p>
-          <Button onClick={() => navigate('/products')}>Continue Shopping</Button>
+          <p className="text-gray-500 mb-6 text-lg" role="status" aria-live="polite">Your cart is empty</p>
+          <Button onClick={() => navigate('/products')} aria-label="Continue shopping">Continue Shopping</Button>
         </div>
       </div>
     );
@@ -98,63 +98,75 @@ const Checkout = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
-            <form onSubmit={handleSubmit} className="card space-y-6">
+            <form onSubmit={handleSubmit} className="card space-y-6" aria-label="Checkout form" noValidate>
               <h2 className="text-2xl font-bold mb-6 text-gray-900">Shipping Address</h2>
               
               <Input
-                label="Full Name *"
+                label="Full Name"
                 name="fullName"
                 value={formData.fullName}
                 onChange={handleChange}
                 placeholder="Enter your full name"
                 required
+                aria-required="true"
+                autoComplete="name"
               />
               <Input
-                label="Address *"
+                label="Address"
                 name="address"
                 value={formData.address}
                 onChange={handleChange}
                 placeholder="Enter your address"
                 required
+                aria-required="true"
+                autoComplete="street-address"
               />
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Input
-                  label="City *"
+                  label="City"
                   name="city"
                   value={formData.city}
                   onChange={handleChange}
                   placeholder="Enter your city"
                   required
+                  aria-required="true"
+                  autoComplete="address-level2"
                 />
                 <Input
-                  label="Postal Code *"
+                  label="Postal Code"
                   name="postalCode"
                   value={formData.postalCode}
                   onChange={handleChange}
                   placeholder="Enter postal code"
                   required
+                  aria-required="true"
+                  autoComplete="postal-code"
                 />
               </div>
               <Input
-                label="Country *"
+                label="Country"
                 name="country"
                 value={formData.country}
                 onChange={handleChange}
                 placeholder="Enter your country"
                 required
+                aria-required="true"
+                autoComplete="country-name"
               />
               <Input
                 label="Phone Number"
                 name="phoneNumber"
+                type="tel"
                 value={formData.phoneNumber}
                 onChange={handleChange}
                 placeholder="Enter your phone number"
+                autoComplete="tel"
               />
 
-              <div className="mt-8 pt-6 border-t border-gray-200">
-                <h3 className="text-xl font-bold mb-6 text-gray-900">Payment Method</h3>
-                <div className="space-y-4">
-                  <label className={`flex items-center space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all ${
+              <fieldset className="mt-8 pt-6 border-t border-gray-200">
+                <legend className="text-xl font-bold mb-6 text-gray-900">Payment Method</legend>
+                <div className="space-y-4" role="radiogroup" aria-label="Payment method selection">
+                  <label className={`flex items-center space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#3B82F6] focus-within:ring-offset-2 ${
                     formData.paymentMethod === 'cash_on_delivery' 
                       ? 'border-[#3B82F6] bg-blue-50' 
                       : 'border-gray-200 hover:border-gray-300'
@@ -165,12 +177,13 @@ const Checkout = () => {
                       value="cash_on_delivery"
                       checked={formData.paymentMethod === 'cash_on_delivery'}
                       onChange={handleChange}
-                      className="text-[#3B82F6] focus:ring-[#3B82F6]"
+                      className="text-[#3B82F6] focus:ring-[#3B82F6] focus:outline-none"
+                      aria-label="Cash on Delivery"
                     />
-                    <FiDollarSign className="w-6 h-6 text-gray-500" />
+                    <FiDollarSign className="w-6 h-6 text-gray-500" aria-hidden="true" />
                     <span className="text-gray-700 font-semibold">Cash on Delivery</span>
                   </label>
-                  <label className={`flex items-center space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                  <label className={`flex items-center space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#3B82F6] focus-within:ring-offset-2 ${
                     formData.paymentMethod === 'credit_card' 
                       ? 'border-[#3B82F6] bg-blue-50' 
                       : 'border-gray-200 hover:border-gray-300'
@@ -181,12 +194,13 @@ const Checkout = () => {
                       value="credit_card"
                       checked={formData.paymentMethod === 'credit_card'}
                       onChange={handleChange}
-                      className="text-[#3B82F6] focus:ring-[#3B82F6]"
+                      className="text-[#3B82F6] focus:ring-[#3B82F6] focus:outline-none"
+                      aria-label="Credit Card"
                     />
-                    <FiCreditCard className="w-6 h-6 text-gray-500" />
+                    <FiCreditCard className="w-6 h-6 text-gray-500" aria-hidden="true" />
                     <span className="text-gray-700 font-semibold">Credit Card</span>
                   </label>
-                  <label className={`flex items-center space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                  <label className={`flex items-center space-x-4 p-4 rounded-lg border-2 cursor-pointer transition-all focus-within:ring-2 focus-within:ring-[#3B82F6] focus-within:ring-offset-2 ${
                     formData.paymentMethod === 'debit_card' 
                       ? 'border-[#3B82F6] bg-blue-50' 
                       : 'border-gray-200 hover:border-gray-300'
@@ -197,15 +211,16 @@ const Checkout = () => {
                       value="debit_card"
                       checked={formData.paymentMethod === 'debit_card'}
                       onChange={handleChange}
-                      className="text-[#3B82F6] focus:ring-[#3B82F6]"
+                      className="text-[#3B82F6] focus:ring-[#3B82F6] focus:outline-none"
+                      aria-label="Debit Card"
                     />
-                    <FiCreditCard className="w-6 h-6 text-gray-500" />
+                    <FiCreditCard className="w-6 h-6 text-gray-500" aria-hidden="true" />
                     <span className="text-gray-700 font-semibold">Debit Card</span>
                   </label>
                 </div>
-              </div>
+              </fieldset>
 
-              <Button type="submit" disabled={orderLoading} className="w-full flex items-center justify-center space-x-2 py-4 text-lg">
+              <Button type="submit" disabled={orderLoading} className="w-full flex items-center justify-center space-x-2 py-4 text-lg" aria-label={orderLoading ? "Placing order..." : "Place order"}>
                 {orderLoading ? (
                   <>
                     <Loading size="sm" />
@@ -214,7 +229,7 @@ const Checkout = () => {
                 ) : (
                   <>
                     <span>Place Order</span>
-                    <FiArrowRight />
+                    <FiArrowRight aria-hidden="true" />
                   </>
                 )}
               </Button>

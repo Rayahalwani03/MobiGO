@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- Gradient matching navbar: from-nature-sky (#0EA5E9) to-nature-leaf (#10B981) -->
+    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0EA5E9;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#10B981;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background with rounded corners (rounded-lg = 8px, scaled for 64px = 8px radius) -->
+  <rect width="64" height="64" rx="8" fill="url(#gradient)"/>
+  <!-- Grid icon matching FiGrid style - white grid lines -->
+  <g fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+    <!-- Horizontal lines -->
+    <line x1="18" y1="24" x2="46" y2="24"/>
+    <line x1="18" y1="32" x2="46" y2="32"/>
+    <line x1="18" y1="40" x2="46" y2="40"/>
+    <!-- Vertical lines -->
+    <line x1="24" y1="18" x2="24" y2="46"/>
+    <line x1="32" y1="18" x2="32" y2="46"/>
+    <line x1="40" y1="18" x2="40" y2="46"/>
+  </g>
+</svg>

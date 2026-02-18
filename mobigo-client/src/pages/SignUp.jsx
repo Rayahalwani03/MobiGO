@@ -68,14 +68,14 @@ const SignUp = () => {
       <div className="max-w-md w-full">
         <div className="card">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center">
-              <span className="h-px w-8 bg-gray-300 mr-4"></span>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2 flex items-center justify-center">
+              <span className="h-px w-8 bg-gray-300 mr-4" aria-hidden="true"></span>
               Sign up
-              <span className="h-px w-8 bg-gray-300 ml-4"></span>
-            </h2>
+              <span className="h-px w-8 bg-gray-300 ml-4" aria-hidden="true"></span>
+            </h1>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6" aria-label="Sign up form" noValidate>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Name"
@@ -85,12 +85,15 @@ const SignUp = () => {
                 onChange={handleChange}
                 variant="underlined"
                 required
+                aria-required="true"
+                autoComplete="username"
               />
               <Input
                 label="Surename"
                 type="text"
                 name="surename"
                 variant="underlined"
+                autoComplete="family-name"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -102,6 +105,8 @@ const SignUp = () => {
                 onChange={handleChange}
                 variant="underlined"
                 required
+                aria-required="true"
+                autoComplete="email"
               />
               <Input
                 label="Password"
@@ -111,7 +116,11 @@ const SignUp = () => {
                 onChange={handleChange}
                 variant="underlined"
                 required
+                aria-required="true"
+                autoComplete="new-password"
+                aria-describedby="password-requirements"
               />
+              <span id="password-requirements" className="sr-only">Password must be at least 6 characters</span>
             </div>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
@@ -120,7 +129,9 @@ const SignUp = () => {
                   type="checkbox"
                   checked={acceptTerms}
                   onChange={(e) => setAcceptTerms(e.target.checked)}
-                  className="w-4 h-4 text-[#3B82F6] border-gray-300 rounded focus:ring-[#3B82F6]"
+                  className="w-4 h-4 text-[#3B82F6] border-gray-300 rounded focus:ring-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-offset-2"
+                  aria-required="true"
+                  aria-label="Accept terms and conditions"
                 />
                 <span className="text-gray-600 text-sm">I accept these terms and conditions.</span>
               </label>
@@ -129,19 +140,21 @@ const SignUp = () => {
                   type="checkbox"
                   checked={acceptPrivacy}
                   onChange={(e) => setAcceptPrivacy(e.target.checked)}
-                  className="w-4 h-4 text-[#3B82F6] border-gray-300 rounded focus:ring-[#3B82F6]"
+                  className="w-4 h-4 text-[#3B82F6] border-gray-300 rounded focus:ring-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-offset-2"
+                  aria-required="true"
+                  aria-label="Accept privacy policy"
                 />
                 <span className="text-gray-600 text-sm">I accept the privacy policy.</span>
               </label>
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3" role="alert" aria-live="assertive">
                 <p className="text-red-600 text-sm font-medium">{error}</p>
               </div>
             )}
             
-            <Button type="submit" disabled={loading} variant="primary" className="w-full">
+            <Button type="submit" disabled={loading} variant="primary" className="w-full" aria-label={loading ? "Creating account..." : "Sign up"}>
               {loading ? (
                 <span className="flex items-center justify-center">
                   <Loading size="sm" />
@@ -155,8 +168,8 @@ const SignUp = () => {
             <div className="border-t border-gray-200 pt-6">
               <div className="flex items-center justify-between">
                 <span className="text-gray-500 text-sm">Already a member</span>
-                <Link to="/signin">
-                  <Button variant="outline">Login</Button>
+                <Link to="/signin" className="focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2 rounded">
+                  <Button variant="outline" aria-label="Go to login page">Login</Button>
                 </Link>
               </div>
             </div>

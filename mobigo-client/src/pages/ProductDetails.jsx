@@ -113,7 +113,7 @@ const ProductDetails = () => {
     return (
       <div className="bg-gray-50 dark:bg-gray-950 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <p className="text-center text-gray-500 text-xl">Product not found</p>
+          <p className="text-center text-gray-500 text-xl" role="alert" aria-live="polite">Product not found</p>
         </div>
       </div>
     );
@@ -123,10 +123,20 @@ const ProductDetails = () => {
     <div className="bg-gray-50 dark:bg-gray-950 min-h-screen w-full">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <button
-          onClick={() => navigate(-1)}
-          className="mb-6 flex items-center text-gray-500 hover:text-[#3B82F6] transition-colors duration-200 group"
+          onClick={() => {
+            // Check if there's history to go back to
+            if (window.history.length > 1) {
+              navigate(-1);
+            } else {
+              // If no history, go to homepage
+              navigate('/');
+            }
+          }}
+          className="mb-6 flex items-center text-nature-text dark:text-gray-300 hover:text-nature-sky dark:hover:text-aurora-cyan transition-colors duration-200 group focus:outline-none focus:ring-2 focus:ring-nature-sky dark:focus:ring-aurora-cyan focus:ring-offset-2"
+          aria-label="Go back to previous page"
+          title="Go back"
         >
-          <FiChevronLeft className="mr-2 group-hover:-translate-x-1 transition-transform" />
+          <FiChevronLeft className="mr-2 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
           <span className="font-semibold">Back</span>
         </button>
 
@@ -135,23 +145,27 @@ const ProductDetails = () => {
             <div className="mb-4 sm:mb-6 bg-white dark:bg-gray-900 rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800">
               <img
                 src={currentProduct.images?.[selectedImage] || '/placeholder-phone.jpg'}
-                alt={currentProduct.name}
+                alt={`${currentProduct.name} - Main product image`}
                 className="w-full h-[280px] sm:h-[400px] lg:h-[500px] object-contain"
+                aria-label={`Product image ${selectedImage + 1} of ${currentProduct.images?.length || 1}`}
               />
             </div>
             {currentProduct.images?.length > 1 && (
-              <div className="flex space-x-3 overflow-x-auto pb-2">
+              <div className="flex space-x-3 overflow-x-auto pb-2" role="group" aria-label="Product image thumbnails">
                 {currentProduct.images.map((image, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
-                    className={`flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border-2 transition-all duration-200 ${
+                    className={`flex-shrink-0 w-24 h-24 rounded-xl overflow-hidden border-2 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2 ${
                       selectedImage === index 
                         ? 'border-[#3B82F6] ring-2 ring-[#3B82F6]/50' 
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
+                    aria-label={`View product image ${index + 1} of ${currentProduct.images.length}`}
+                    aria-pressed={selectedImage === index}
+                    title={`View image ${index + 1}`}
                   >
-                    <img src={image} alt={`${currentProduct.name} ${index + 1}`} className="w-full h-full object-cover" />
+                    <img src={image} alt={`${currentProduct.name} thumbnail ${index + 1}`} className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -163,20 +177,21 @@ const ProductDetails = () => {
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-2 sm:mb-3">{currentProduct.name}</h1>
               <button
                 onClick={handleToggleWishlist}
-                className={`flex-shrink-0 p-3 rounded-xl border-2 transition-all ${
+                className={`flex-shrink-0 p-3 rounded-xl border-2 transition-all focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 ${
                   isInWishlist
                     ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800 text-red-500'
                     : 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700 text-gray-400 hover:text-red-500 hover:border-red-200'
                 }`}
+                aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
                 title={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
               >
-                <FiHeart className={`w-5 h-5 ${isInWishlist ? 'fill-red-500' : ''}`} />
+                <FiHeart className={`w-5 h-5 ${isInWishlist ? 'fill-red-500' : ''}`} aria-hidden="true" />
               </button>
             </div>
             <p className="text-lg text-gray-500 mb-6">{currentProduct.brand} - {currentProduct.model}</p>
             
-            <div className="flex items-center space-x-3 mb-6">
-              <div className="flex items-center">
+            <div className="flex items-center space-x-3 mb-6" role="img" aria-label={`Rating: ${Math.round(currentProduct.ratings?.average || 0)} out of 5 stars, ${currentProduct.ratings?.count || 0} reviews`}>
+              <div className="flex items-center" aria-hidden="true">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <FiStar
                     key={star}
@@ -185,6 +200,7 @@ const ProductDetails = () => {
                         ? 'text-yellow-400 fill-yellow-400'
                         : 'text-gray-300'
                     }`}
+                    aria-hidden="true"
                   />
                 ))}
               </div>
@@ -193,7 +209,7 @@ const ProductDetails = () => {
               </span>
             </div>
 
-            <p className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-clip-text text-transparent mb-4 sm:mb-6">
+            <p className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-[#3B82F6] to-[#8B5CF6] bg-clip-text text-transparent mb-4 sm:mb-6" aria-label={`Price: $${currentProduct.price}`}>
               ${currentProduct.price}
             </p>
 
@@ -201,23 +217,30 @@ const ProductDetails = () => {
 
             <div className="mb-8">
               <p className="text-sm text-gray-500 mb-4">
-                Stock: <span className={`font-semibold ${currentProduct.stock > 0 ? 'text-green-600' : 'text-red-500'}`}>
+                Stock: <span className={`font-semibold ${currentProduct.stock > 0 ? 'text-green-600' : 'text-red-500'}`} role="status" aria-live="polite">
                   {currentProduct.stock > 0 ? `${currentProduct.stock} available` : 'Out of stock'}
                 </span>
               </p>
               {currentProduct.stock > 0 && (
                 <div className="flex items-center space-x-4">
-                  <div className="flex items-center space-x-3 bg-white rounded-lg p-2 border border-gray-200">
+                  <label htmlFor="quantity-selector" className="sr-only">Quantity</label>
+                  <div className="flex items-center space-x-3 bg-white rounded-lg p-2 border border-gray-200" role="group" aria-label="Quantity selector">
                     <button
+                      id="quantity-decrease"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-600 hover:text-gray-900 transition-colors font-bold"
+                      className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-600 hover:text-gray-900 transition-colors font-bold focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2"
+                      aria-label="Decrease quantity"
+                      title="Decrease quantity"
                     >
                       -
                     </button>
-                    <span className="w-16 text-center font-bold text-gray-900 text-lg">{quantity}</span>
+                    <span id="quantity-selector" className="w-16 text-center font-bold text-gray-900 text-lg" aria-label={`Quantity: ${quantity}`} role="status">{quantity}</span>
                     <button
+                      id="quantity-increase"
                       onClick={() => setQuantity(Math.min(currentProduct.stock, quantity + 1))}
-                      className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-600 hover:text-gray-900 transition-colors font-bold"
+                      className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-gray-100 text-gray-600 hover:text-gray-900 transition-colors font-bold focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2"
+                      aria-label="Increase quantity"
+                      title="Increase quantity"
                     >
                       +
                     </button>
@@ -232,13 +255,17 @@ const ProductDetails = () => {
                 disabled={currentProduct.stock === 0}
                 variant="secondary"
                 className="flex-1 flex items-center justify-center space-x-2 py-3 sm:py-4 text-base sm:text-lg border-2 border-[#3B82F6] text-[#3B82F6] hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                aria-label={`Add ${quantity} ${currentProduct.name} to cart`}
+                title="Add to cart"
               >
-                <FiShoppingCart className="w-5 h-5" />
+                <FiShoppingCart className="w-5 h-5" aria-hidden="true" />
                 <span>Add to Cart</span>
               </Button>
               <Button
                 onClick={handleBuyNow}
                 disabled={currentProduct.stock === 0}
+                aria-label={`Buy now: ${currentProduct.name}`}
+                title="Buy now"
                 className="flex-1 flex items-center justify-center space-x-2 py-3 sm:py-4 text-base sm:text-lg bg-gradient-to-r from-[#3B82F6] to-[#2563EB] hover:from-[#2563EB] hover:to-[#1D4ED8]"
               >
                 <FiZap className="w-5 h-5" />
@@ -298,6 +325,10 @@ const ProductDetails = () => {
               <Button 
                 onClick={() => setShowReviewForm(!showReviewForm)}
                 variant={showReviewForm ? 'secondary' : 'primary'}
+                aria-expanded={showReviewForm}
+                aria-controls="review-form"
+                aria-label={showReviewForm ? "Cancel writing review" : "Write a review"}
+                title={showReviewForm ? "Cancel" : "Write Review"}
               >
                 {showReviewForm ? 'Cancel' : 'Write Review'}
               </Button>
@@ -305,16 +336,19 @@ const ProductDetails = () => {
           </div>
 
           {showReviewForm && (
-            <form onSubmit={handleSubmitReview} className="card mb-8">
+            <form onSubmit={handleSubmitReview} className="card mb-8" id="review-form" aria-label="Review form">
               <div className="mb-6">
-                <label className="block text-sm font-semibold text-gray-600 mb-3">Rating</label>
-                <div className="flex space-x-2">
+                <label className="block text-sm font-semibold text-gray-600 mb-3" htmlFor="review-rating">Rating</label>
+                <div className="flex space-x-2" role="group" aria-label="Select rating">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
                       onClick={() => setReviewForm({ ...reviewForm, rating: star })}
-                      className="transition-transform hover:scale-110"
+                      className="transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 rounded"
+                      aria-label={`Rate ${star} star${star !== 1 ? 's' : ''}`}
+                      aria-pressed={star === reviewForm.rating}
+                      title={`Rate ${star} star${star !== 1 ? 's' : ''}`}
                     >
                       <FiStar
                         className={`w-8 h-8 ${
@@ -322,10 +356,14 @@ const ProductDetails = () => {
                             ? 'text-yellow-400 fill-yellow-400' 
                             : 'text-gray-300'
                         }`}
+                        aria-hidden="true"
                       />
                     </button>
                   ))}
                 </div>
+                <span className="sr-only" aria-live="polite" aria-atomic="true">
+                  Selected rating: {reviewForm.rating} out of 5 stars
+                </span>
               </div>
               <Input
                 label="Comment"
@@ -335,28 +373,28 @@ const ProductDetails = () => {
                 className="min-h-[120px]"
                 placeholder="Write your review..."
               />
-              <Button type="submit" className="mt-6">Submit Review</Button>
+              <Button type="submit" className="mt-6" aria-label="Submit review">Submit Review</Button>
             </form>
           )}
 
-          <div className="space-y-4">
+          <div className="space-y-4" role="list" aria-label="Product reviews">
             {currentProduct.reviews?.length === 0 ? (
-              <div className="card text-center py-12">
+              <div className="card text-center py-12" role="status">
                 <p className="text-gray-500 text-lg">No reviews yet. Be the first to review!</p>
               </div>
             ) : (
               currentProduct.reviews?.map((review) => (
-                <div key={review._id} className="card">
+                <article key={review._id} className="card" role="listitem">
                   <div className="flex items-start justify-between mb-3">
                     <div>
                       <p className="font-bold text-gray-900 text-lg">
                         {review.userId?.username || 'Anonymous'}
                       </p>
-                      <p className="text-sm text-gray-400 mt-1">
+                      <time className="text-sm text-gray-400 mt-1" dateTime={review.createdAt}>
                         {moment(review.createdAt).format('MMMM DD, YYYY')}
-                      </p>
+                      </time>
                     </div>
-                    <div className="flex">
+                    <div className="flex" role="img" aria-label={`Rating: ${review.rating} out of 5 stars`}>
                       {[1, 2, 3, 4, 5].map((star) => (
                         <FiStar
                           key={star}
@@ -365,14 +403,17 @@ const ProductDetails = () => {
                               ? 'text-yellow-400 fill-yellow-400' 
                               : 'text-gray-300'
                           }`}
+                          aria-hidden="true"
                         />
                       ))}
                     </div>
                   </div>
                   {review.comment && (
-                    <p className="text-gray-600 leading-relaxed">{review.comment}</p>
+                    <blockquote className="text-gray-600 leading-relaxed">
+                      <p>{review.comment}</p>
+                    </blockquote>
                   )}
-                </div>
+                </article>
               ))
             )}
           </div>

@@ -1,10 +1,12 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
 import { Toaster } from 'react-hot-toast';
 import Navbar from './components/shared/Navbar';
 import Footer from './components/shared/Footer';
 import HelpChat from './components/shared/HelpChat';
 import ScrollToTop from './components/shared/ScrollToTop';
 import StarField from './components/shared/StarField';
+import Loading from './components/shared/Loading';
 import Home from './pages/Home';
 import Products from './pages/Products';
 import ProductDetails from './pages/ProductDetails';
@@ -15,24 +17,30 @@ import SignUp from './pages/SignUp';
 import Profile from './pages/Profile';
 import Wishlist from './pages/Wishlist';
 import ThankYou from './pages/ThankYou';
-import AdminDashboard from './pages/admin/Dashboard';
-import AdminProducts from './pages/admin/Products';
-import AdminOrders from './pages/admin/Orders';
-import AdminUsers from './pages/admin/Users';
-import AdminReviews from './pages/admin/Reviews';
-import HomePageContent from './pages/admin/HomePageContent';
 import PrivateRoute from './components/shared/PrivateRoute';
 import AdminRoute from './components/shared/AdminRoute';
+
+// Lazy load admin pages (not needed for initial homepage load)
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'));
+const AdminProducts = lazy(() => import('./pages/admin/Products'));
+const AdminOrders = lazy(() => import('./pages/admin/Orders'));
+const AdminUsers = lazy(() => import('./pages/admin/Users'));
+const AdminReviews = lazy(() => import('./pages/admin/Reviews'));
+const HomePageContent = lazy(() => import('./pages/admin/HomePageContent'));
 
 function App() {
   return (
     <Router>
+      {/* Skip to main content link for keyboard navigation */}
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <ScrollToTop />
       <StarField />
       <Navbar />
       <div className="min-h-screen flex flex-col bg-nature-cloud dark:bg-space-dark transition-colors duration-300 relative pt-14 sm:pt-16">
         <div className="aurora-background fixed inset-0 pointer-events-none dark:block hidden"></div>
-        <main className="flex-grow relative z-10">
+        <main id="main-content" className="flex-grow relative z-10" role="main" aria-label="Main content">
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<Products />} />
@@ -62,7 +70,9 @@ function App() {
               path="/admin/dashboard"
               element={
                 <AdminRoute>
-                  <AdminDashboard />
+                  <Suspense fallback={<Loading />}>
+                    <AdminDashboard />
+                  </Suspense>
                 </AdminRoute>
               }
             />
@@ -70,7 +80,9 @@ function App() {
               path="/admin/products"
               element={
                 <AdminRoute>
-                  <AdminProducts />
+                  <Suspense fallback={<Loading />}>
+                    <AdminProducts />
+                  </Suspense>
                 </AdminRoute>
               }
             />
@@ -78,7 +90,9 @@ function App() {
               path="/admin/orders"
               element={
                 <AdminRoute>
-                  <AdminOrders />
+                  <Suspense fallback={<Loading />}>
+                    <AdminOrders />
+                  </Suspense>
                 </AdminRoute>
               }
             />
@@ -86,7 +100,9 @@ function App() {
               path="/admin/users"
               element={
                 <AdminRoute>
-                  <AdminUsers />
+                  <Suspense fallback={<Loading />}>
+                    <AdminUsers />
+                  </Suspense>
                 </AdminRoute>
               }
             />
@@ -94,7 +110,9 @@ function App() {
               path="/admin/reviews"
               element={
                 <AdminRoute>
-                  <AdminReviews />
+                  <Suspense fallback={<Loading />}>
+                    <AdminReviews />
+                  </Suspense>
                 </AdminRoute>
               }
             />
@@ -102,7 +120,9 @@ function App() {
               path="/admin/homepage"
               element={
                 <AdminRoute>
-                  <HomePageContent />
+                  <Suspense fallback={<Loading />}>
+                    <HomePageContent />
+                  </Suspense>
                 </AdminRoute>
               }
             />

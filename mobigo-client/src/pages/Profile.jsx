@@ -128,7 +128,9 @@ const Profile = () => {
       const { data } = await axios.get(`${API_URL}/auth/addresses`, { withCredentials: true });
       setAddresses(data);
     } catch (error) {
-      console.error('Failed to fetch addresses');
+      if (import.meta.env.DEV) {
+        console.error('Failed to fetch addresses');
+      }
     }
   };
 
@@ -251,20 +253,26 @@ const Profile = () => {
         </div>
 
         {/* Tabs */}
-        <div className="flex space-x-1 mb-8 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-1.5 overflow-x-auto">
+        <div className="flex space-x-1 mb-8 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-1.5 overflow-x-auto" role="tablist" aria-label="Profile sections">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+                className={`flex items-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2 ${
                   activeTab === tab.id
                     ? 'bg-[#3B82F6] text-white shadow-md'
                     : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'
                 }`}
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                aria-controls={`${tab.id}-panel`}
+                id={`${tab.id}-tab`}
+                aria-label={tab.label}
+                title={tab.label}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4" aria-hidden="true" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -273,98 +281,113 @@ const Profile = () => {
 
         {/* Profile Tab */}
         {activeTab === 'profile' && (
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Profile Information</h2>
-            
-            <div className="space-y-4 mb-8">
-              <div>
-                <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Username</label>
-                <p className="text-gray-900 dark:text-white font-medium bg-gray-50 dark:bg-gray-800 px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700">{user?.username}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Email</label>
-                <p className="text-gray-900 dark:text-white font-medium bg-gray-50 dark:bg-gray-800 px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700">{user?.email}</p>
-              </div>
-            </div>
-
-            <form onSubmit={handleProfileUpdate} className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Phone Number</label>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <select
-                    value={countryCode}
-                    onChange={(e) => setCountryCode(e.target.value)}
-                    className="border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] w-full sm:w-48"
-                  >
-                    {countryCodes.map((c) => (
-                      <option key={c.code} value={c.code}>
-                        {c.code} {c.country}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="tel"
-                    value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
-                    placeholder="555 123 4567"
-                    className="flex-1 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
-                  />
+          <div id="profile-panel" role="tabpanel" aria-labelledby="profile-tab">
+            <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Profile Information</h2>
+              
+              <div className="space-y-4 mb-8">
+                <div>
+                  <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Username</label>
+                  <p className="text-gray-900 dark:text-white font-medium bg-gray-50 dark:bg-gray-800 px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700" aria-label={`Username: ${user?.username}`}>{user?.username}</p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Email</label>
+                  <p className="text-gray-900 dark:text-white font-medium bg-gray-50 dark:bg-gray-800 px-4 py-3 rounded-lg border border-gray-200 dark:border-gray-700" aria-label={`Email: ${user?.email}`}>{user?.email}</p>
                 </div>
               </div>
-              <Button type="submit">Save Changes</Button>
-            </form>
+
+              <form onSubmit={handleProfileUpdate} className="space-y-4" aria-label="Update profile form">
+                <div>
+                  <label htmlFor="phone-country-code" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Phone Number</label>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <label htmlFor="phone-country-code" className="sr-only">Country code</label>
+                    <select
+                      id="phone-country-code"
+                      value={countryCode}
+                      onChange={(e) => setCountryCode(e.target.value)}
+                      className="border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2 w-full sm:w-48"
+                      aria-label="Country code"
+                    >
+                      {countryCodes.map((c) => (
+                        <option key={c.code} value={c.code}>
+                          {c.code} {c.country}
+                        </option>
+                      ))}
+                    </select>
+                    <label htmlFor="phone-number" className="sr-only">Phone number</label>
+                    <input
+                      id="phone-number"
+                      type="tel"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      placeholder="555 123 4567"
+                      className="flex-1 border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2"
+                      aria-label="Phone number"
+                      autoComplete="tel"
+                    />
+                  </div>
+                </div>
+                <Button type="submit" aria-label="Save profile changes">Save Changes</Button>
+              </form>
+            </div>
           </div>
         )}
 
         {/* Orders Tab */}
         {activeTab === 'orders' && (
-          <div className="space-y-4">
+          <div id="orders-panel" role="tabpanel" aria-labelledby="orders-tab" className="space-y-4">
             {ordersLoading ? (
               <Loading />
             ) : orders.length === 0 ? (
-              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-12 text-center">
-                <FiPackage className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-700 mb-4" />
+              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-12 text-center" role="status">
+                <FiPackage className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-700 mb-4" aria-hidden="true" />
                 <p className="text-gray-500 dark:text-gray-400 text-lg">No orders yet</p>
               </div>
             ) : (
-              orders.map((order) => (
-                <div key={order._id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-5">
-                  <div className="flex justify-between items-start mb-3">
-                    <div>
-                      <p className="font-bold text-gray-900 dark:text-white">Order #{order._id.slice(-8)}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{moment(order.createdAt).format('MMMM DD, YYYY')}</p>
-                    </div>
-                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(order.orderStatus)}`}>
-                      {order.orderStatus}
-                    </span>
-                  </div>
-                  <div className="space-y-1.5 mb-3">
-                    {order.products.map((item, index) => (
-                      <div key={index} className="flex justify-between text-sm">
-                        <span className="text-gray-600 dark:text-gray-400">{item.name} x {item.quantity}</span>
-                        <span className="font-medium text-gray-900 dark:text-white">${(item.price * item.quantity).toFixed(2)}</span>
+              <div role="list" aria-label="Order history">
+                {orders.map((order) => (
+                  <article key={order._id} className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-5" role="listitem">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <p className="font-bold text-gray-900 dark:text-white" aria-label={`Order number: ${order._id.slice(-8)}`}>Order #{order._id.slice(-8)}</p>
+                        <time className="text-xs text-gray-500 dark:text-gray-400 mt-0.5" dateTime={order.createdAt} aria-label={`Order date: ${moment(order.createdAt).format('MMMM DD, YYYY')}`}>
+                          {moment(order.createdAt).format('MMMM DD, YYYY')}
+                        </time>
                       </div>
-                    ))}
-                  </div>
-                  <div className="border-t border-gray-200 dark:border-gray-700 pt-3 flex justify-between font-bold">
-                    <span className="text-gray-900 dark:text-white">Total</span>
-                    <span className="text-[#3B82F6]">${order.totalAmount.toFixed(2)}</span>
-                  </div>
-                </div>
-              ))
+                      <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(order.orderStatus)}`} role="status" aria-label={`Order status: ${order.orderStatus}`}>
+                        {order.orderStatus}
+                      </span>
+                    </div>
+                    <div className="space-y-1.5 mb-3" role="list" aria-label="Order items">
+                      {order.products.map((item, index) => (
+                        <div key={index} className="flex justify-between text-sm" role="listitem">
+                          <span className="text-gray-600 dark:text-gray-400" aria-label={`${item.name}, quantity: ${item.quantity}`}>{item.name} x {item.quantity}</span>
+                          <span className="font-medium text-gray-900 dark:text-white" aria-label={`Price: $${(item.price * item.quantity).toFixed(2)}`}>${(item.price * item.quantity).toFixed(2)}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="border-t border-gray-200 dark:border-gray-700 pt-3 flex justify-between font-bold">
+                      <span className="text-gray-900 dark:text-white">Total</span>
+                      <span className="text-[#3B82F6]" aria-label={`Total: $${order.totalAmount.toFixed(2)}`}>${order.totalAmount.toFixed(2)}</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
           </div>
         )}
 
         {/* Addresses Tab */}
         {activeTab === 'addresses' && (
-          <div>
+          <div id="addresses-panel" role="tabpanel" aria-labelledby="addresses-tab">
             {!showAddressForm && (
               <button
                 onClick={() => { resetAddressForm(); setShowAddressForm(true); }}
-                className="mb-6 flex items-center space-x-2 bg-[#3B82F6] hover:bg-[#2563EB] text-white px-5 py-2.5 rounded-lg font-medium transition-colors"
+                className="mb-6 flex items-center space-x-2 bg-[#3B82F6] hover:bg-[#2563EB] text-white px-5 py-2.5 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2"
+                aria-label="Add new address"
+                title="Add new address"
               >
-                <FiPlus className="w-4 h-4" />
+                <FiPlus className="w-4 h-4" aria-hidden="true" />
                 <span>Add New Address</span>
               </button>
             )}
@@ -375,18 +398,20 @@ const Profile = () => {
                   <h3 className="text-lg font-bold text-gray-900 dark:text-white">
                     {editingAddress ? 'Edit Address' : 'New Address'}
                   </h3>
-                  <button onClick={resetAddressForm} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                    <FiX className="w-5 h-5" />
+                  <button onClick={resetAddressForm} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 rounded" aria-label="Close address form" title="Close">
+                    <FiX className="w-5 h-5" aria-hidden="true" />
                   </button>
                 </div>
-                <form onSubmit={handleAddressSubmit} className="space-y-4">
+                <form onSubmit={handleAddressSubmit} className="space-y-4" aria-label={editingAddress ? "Edit address form" : "Add new address form"}>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Label</label>
+                      <label htmlFor="address-label" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Label</label>
                       <select
+                        id="address-label"
                         value={addressForm.label}
                         onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })}
-                        className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
+                        className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2"
+                        aria-label="Address label"
                       >
                         <option value="Home">Home</option>
                         <option value="Work">Work</option>
@@ -414,48 +439,51 @@ const Profile = () => {
                       type="checkbox"
                       checked={addressForm.isDefault}
                       onChange={(e) => setAddressForm({ ...addressForm, isDefault: e.target.checked })}
-                      className="rounded border-gray-300 text-[#3B82F6] focus:ring-[#3B82F6]"
+                      className="rounded border-gray-300 text-[#3B82F6] focus:ring-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-offset-2"
+                      aria-label="Set as default address"
                     />
                     <span className="text-sm text-gray-700 dark:text-gray-300">Set as default address</span>
                   </label>
                   <div className="flex gap-3">
-                    <Button type="submit">{editingAddress ? 'Update' : 'Save'} Address</Button>
-                    <Button type="button" variant="secondary" onClick={resetAddressForm}>Cancel</Button>
+                    <Button type="submit" aria-label={editingAddress ? "Update address" : "Save address"}>{editingAddress ? 'Update' : 'Save'} Address</Button>
+                    <Button type="button" variant="secondary" onClick={resetAddressForm} aria-label="Cancel">Cancel</Button>
                   </div>
                 </form>
               </div>
             )}
 
             {addresses.length === 0 && !showAddressForm ? (
-              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-12 text-center">
-                <FiMapPin className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-700 mb-4" />
+              <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-12 text-center" role="status">
+                <FiMapPin className="w-16 h-16 mx-auto text-gray-300 dark:text-gray-700 mb-4" aria-hidden="true" />
                 <p className="text-gray-500 dark:text-gray-400 text-lg">No addresses saved</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4" role="list" aria-label="Saved addresses">
                 {addresses.map((addr) => (
-                  <div key={addr._id} className={`bg-white dark:bg-gray-900 border rounded-xl p-5 relative ${addr.isDefault ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/20' : 'border-gray-200 dark:border-gray-800'}`}>
+                  <article key={addr._id} className={`bg-white dark:bg-gray-900 border rounded-xl p-5 relative ${addr.isDefault ? 'border-[#3B82F6] ring-1 ring-[#3B82F6]/20' : 'border-gray-200 dark:border-gray-800'}`} role="listitem">
                     {addr.isDefault && (
-                      <span className="absolute top-3 right-3 bg-[#3B82F6] text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center space-x-1">
-                        <FiCheck className="w-3 h-3" />
+                      <span className="absolute top-3 right-3 bg-[#3B82F6] text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center space-x-1" role="status" aria-label="Default address">
+                        <FiCheck className="w-3 h-3" aria-hidden="true" />
                         <span>Default</span>
                       </span>
                     )}
                     <p className="text-xs font-semibold text-[#3B82F6] uppercase mb-1">{addr.label}</p>
                     <p className="font-semibold text-gray-900 dark:text-white">{addr.fullName}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{addr.address}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{addr.city}, {addr.postalCode}</p>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">{addr.country}</p>
-                    {addr.phoneNumber && <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{addr.phoneNumber}</p>}
-                    <div className="flex gap-2 mt-3">
-                      <button onClick={() => handleEditAddress(addr)} className="text-[#3B82F6] hover:bg-blue-50 dark:hover:bg-blue-900/20 p-1.5 rounded-lg transition-colors">
-                        <FiEdit className="w-4 h-4" />
+                    <address className="text-sm text-gray-600 dark:text-gray-400 mt-1 not-italic">
+                      <p>{addr.address}</p>
+                      <p>{addr.city}, {addr.postalCode}</p>
+                      <p>{addr.country}</p>
+                      {addr.phoneNumber && <p className="mt-1">{addr.phoneNumber}</p>}
+                    </address>
+                    <div className="flex gap-2 mt-3" role="group" aria-label={`Actions for ${addr.label} address`}>
+                      <button onClick={() => handleEditAddress(addr)} className="text-[#3B82F6] hover:bg-blue-50 dark:hover:bg-blue-900/20 p-1.5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2" aria-label={`Edit ${addr.label} address`} title={`Edit ${addr.label} address`}>
+                        <FiEdit className="w-4 h-4" aria-hidden="true" />
                       </button>
-                      <button onClick={() => handleDeleteAddress(addr._id)} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 p-1.5 rounded-lg transition-colors">
-                        <FiTrash2 className="w-4 h-4" />
+                      <button onClick={() => handleDeleteAddress(addr._id)} className="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 p-1.5 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2" aria-label={`Delete ${addr.label} address`} title={`Delete ${addr.label} address`}>
+                        <FiTrash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
@@ -464,42 +492,56 @@ const Profile = () => {
 
         {/* Security Tab */}
         {activeTab === 'security' && (
-          <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
+          <div id="security-panel" role="tabpanel" aria-labelledby="security-tab" className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl p-6">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Change Password</h2>
-            <form onSubmit={handlePasswordChange} className="space-y-4 max-w-md">
+            <form onSubmit={handlePasswordChange} className="space-y-4 max-w-md" aria-label="Change password form">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Current Password</label>
+                <label htmlFor="current-password" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Current Password</label>
                 <input
+                  id="current-password"
                   type="password"
+                  name="currentPassword"
                   value={passwordForm.currentPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
+                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2"
                   required
+                  aria-required="true"
+                  autoComplete="current-password"
                 />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">New Password</label>
+                <label htmlFor="new-password" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">New Password</label>
                 <input
+                  id="new-password"
                   type="password"
+                  name="newPassword"
                   value={passwordForm.newPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
+                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2"
                   required
+                  aria-required="true"
                   minLength={6}
+                  aria-describedby="new-password-requirements"
+                  autoComplete="new-password"
                 />
+                <span id="new-password-requirements" className="sr-only">Password must be at least 6 characters</span>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Confirm New Password</label>
+                <label htmlFor="confirm-password" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Confirm New Password</label>
                 <input
+                  id="confirm-password"
                   type="password"
+                  name="confirmPassword"
                   value={passwordForm.confirmPassword}
                   onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6]"
+                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:ring-offset-2"
                   required
+                  aria-required="true"
                   minLength={6}
+                  autoComplete="new-password"
                 />
               </div>
-              <Button type="submit">Change Password</Button>
+              <Button type="submit" aria-label="Change password">Change Password</Button>
             </form>
           </div>
         )}

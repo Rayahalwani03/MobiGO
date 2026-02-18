@@ -26,7 +26,9 @@ const AdminReviews = () => {
       setData(data);
       setLoading(false);
     } catch (error) {
-      console.error('Failed to fetch reviews:', error);
+      if (import.meta.env.DEV) {
+        console.error('Failed to fetch reviews:', error);
+      }
       setLoading(false);
     }
   };

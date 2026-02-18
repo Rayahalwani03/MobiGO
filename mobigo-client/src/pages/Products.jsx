@@ -14,7 +14,8 @@ const Products = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { products, loading, pagination } = useSelector((state) => state.products);
   
-  const [filters, setFilters] = useState({
+  // URL params are the source of truth - derive filters from them
+  const getFiltersFromParams = () => ({
     search: searchParams.get('search') || '',
     category: searchParams.get('category') || '',
     brand: searchParams.get('brand') || '',
@@ -25,36 +26,42 @@ const Products = () => {
     page: parseInt(searchParams.get('page')) || 1,
   });
 
+  // Use filters derived from URL params
+  const filters = getFiltersFromParams();
   const [showFilters, setShowFilters] = useState(false);
 
+  // Fetch products when URL params change (including browser back/forward)
   useEffect(() => {
-    const params = {};
-    Object.keys(filters).forEach((key) => {
-      if (filters[key]) {
-        params[key] = filters[key];
-      }
-    });
-    setSearchParams(params);
-    dispatch(fetchProducts(params));
-  }, [dispatch, filters, setSearchParams]);
-
-  // Update filters when URL params change (e.g. from navbar category links)
-  useEffect(() => {
-    const category = searchParams.get('category') || '';
-    setFilters((prev) => {
-      if (prev.category !== category) {
-        return { ...prev, category, page: 1 };
-      }
-      return prev;
-    });
-  }, [searchParams]);
+    const currentFilters = getFiltersFromParams();
+    dispatch(fetchProducts(currentFilters));
+  }, [dispatch, searchParams]);
 
   const handleFilterChange = (key, value) => {
-    setFilters((prev) => ({ ...prev, [key]: value, page: 1 }));
+    const newFilters = { ...filters, [key]: value, page: 1 };
+    
+    // Update URL params (this will trigger the useEffect above to fetch products)
+    const params = {};
+    Object.keys(newFilters).forEach((k) => {
+      if (newFilters[k] && newFilters[k] !== '') {
+        params[k] = newFilters[k];
+      }
+    });
+    // Use replace: false to push new history entry (allows browser back button to work)
+    setSearchParams(params, { replace: false });
   };
 
   const handlePageChange = (newPage) => {
-    setFilters((prev) => ({ ...prev, page: newPage }));
+    const newFilters = { ...filters, page: newPage };
+    
+    // Update URL params
+    const params = {};
+    Object.keys(newFilters).forEach((key) => {
+      if (newFilters[key] && newFilters[key] !== '') {
+        params[key] = newFilters[key];
+      }
+    });
+    // Use replace: false to push new history entry (allows browser back button to work)
+    setSearchParams(params, { replace: false });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -83,29 +90,36 @@ const Products = () => {
               : 'All Products'}
           </h1>
           
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
+          <div className="flex flex-col md:flex-row gap-4 mb-6" role="search" aria-label="Product search and filters">
             <div className="flex-1 relative">
-              <FiSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 z-10" />
+              <label htmlFor="products-search" className="sr-only">Search products</label>
+              <FiSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500 z-10" aria-hidden="true" />
               <Input
-                type="text"
+                id="products-search"
+                type="search"
                 placeholder="Search products..."
                 value={filters.search}
                 onChange={(e) => handleFilterChange('search', e.target.value)}
                 className="pl-12"
+                aria-label="Search products by name, brand, or description"
               />
             </div>
             <Button
               onClick={() => setShowFilters(!showFilters)}
               variant="secondary"
               className="flex items-center space-x-2"
+              aria-expanded={showFilters}
+              aria-controls="filters-panel"
+              aria-label={showFilters ? "Hide filters" : "Show filters"}
+              title={showFilters ? "Hide filters" : "Show filters"}
             >
-              <FiFilter />
+              <FiFilter aria-hidden="true" />
               <span>Filters</span>
             </Button>
           </div>
 
           {showFilters && (
-            <div className="card mb-6">
+            <div className="card mb-6" id="filters-panel" role="region" aria-label="Product filters">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Select
                   label="Category"
@@ -128,34 +142,38 @@ const Products = () => {
                   placeholder="All Brands"
                 />
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Min Price</label>
                   <Input
+                    label="Min Price"
                     type="number"
                     value={filters.minPrice}
                     onChange={(e) => handleFilterChange('minPrice', e.target.value)}
                     placeholder="0"
+                    aria-label="Minimum price filter"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Max Price</label>
                   <Input
+                    label="Max Price"
                     type="number"
                     value={filters.maxPrice}
                     onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
                     placeholder="10000"
+                    aria-label="Maximum price filter"
                   />
                 </div>
               </div>
               <div className="mt-4">
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Sort By</label>
+                <label htmlFor="sort-select" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Sort By</label>
                 <select
+                  id="sort-select"
                   value={`${filters.sortBy}-${filters.sortOrder}`}
                   onChange={(e) => {
                     const [sortBy, sortOrder] = e.target.value.split('-');
                     handleFilterChange('sortBy', sortBy);
                     handleFilterChange('sortOrder', sortOrder);
                   }}
-                  className="input-field"
+                  className="input-field focus:outline-none focus:ring-2 focus:ring-nature-sky dark:focus:ring-aurora-cyan"
+                  aria-label="Sort products by"
                 >
                   <option value="createdAt-desc">Newest First</option>
                   <option value="createdAt-asc">Oldest First</option>
@@ -171,29 +189,33 @@ const Products = () => {
         {loading ? (
           <Loading />
         ) : products.length === 0 ? (
-          <div className="text-center py-20">
+          <div className="text-center py-20" role="status" aria-live="polite">
             <p className="text-gray-500 dark:text-gray-400 text-xl">No products found</p>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10" role="list" aria-label={`Products list${filters.category ? ` for ${allCategories.find(c => c.value === filters.category)?.label || filters.category}` : ''}`}>
               {products.map((product) => (
-                <ProductCard key={product._id} product={product} />
+                <div key={product._id} role="listitem">
+                  <ProductCard product={product} />
+                </div>
               ))}
             </div>
 
             {pagination.totalPages > 1 && (
-              <div className="flex justify-center items-center space-x-4">
+              <nav className="flex justify-center items-center space-x-4" aria-label="Pagination">
                 <Button
                   onClick={() => handlePageChange(pagination.currentPage - 1)}
                   disabled={pagination.currentPage === 1}
                   variant="secondary"
                   className="flex items-center space-x-2"
+                  aria-label={`Go to page ${pagination.currentPage - 1}`}
+                  title={`Previous page`}
                 >
-                  <FiChevronLeft />
+                  <FiChevronLeft aria-hidden="true" />
                   <span>Previous</span>
                 </Button>
-                <span className="text-gray-700 dark:text-gray-300 font-semibold px-4">
+                <span className="text-gray-700 dark:text-gray-300 font-semibold px-4" aria-current="page" aria-label={`Page ${pagination.currentPage} of ${pagination.totalPages}`}>
                   Page {pagination.currentPage} of {pagination.totalPages}
                 </span>
                 <Button
@@ -201,11 +223,13 @@ const Products = () => {
                   disabled={pagination.currentPage === pagination.totalPages}
                   variant="secondary"
                   className="flex items-center space-x-2"
+                  aria-label={`Go to page ${pagination.currentPage + 1}`}
+                  title={`Next page`}
                 >
                   <span>Next</span>
-                  <FiChevronRight />
+                  <FiChevronRight aria-hidden="true" />
                 </Button>
-              </div>
+              </nav>
             )}
           </>
         )}

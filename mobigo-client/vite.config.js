@@ -12,4 +12,18 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          // Vendor chunks
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'redux-vendor': ['@reduxjs/toolkit', 'react-redux', 'redux-persist'],
+          'ui-vendor': ['react-icons', 'react-hot-toast'],
+          'utils-vendor': ['axios', 'moment'],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1000,
+  },
 });

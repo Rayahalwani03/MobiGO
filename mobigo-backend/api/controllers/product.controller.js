@@ -113,10 +113,22 @@ export const deleteProduct = async (req, res) => {
 
 export const getFeaturedProducts = async (req, res) => {
   try {
-    const products = await Product.find()
-      .sort({ 'ratings.average': -1, createdAt: -1 })
+    // Get products with ratings (ratings.count > 0), sorted by highest average rating
+    // If not enough products with ratings, fallback to latest products
+    const productsWithRatings = await Product.find({ 'ratings.count': { $gt: 0 } })
+      .sort({ 'ratings.average': -1, 'ratings.count': -1, createdAt: -1 })
       .limit(8);
-    res.status(200).json(products);
+    
+    // If we have less than 8 products with ratings, fill with latest products without ratings
+    if (productsWithRatings.length < 8) {
+      const remaining = 8 - productsWithRatings.length;
+      const latestProducts = await Product.find({ 'ratings.count': 0 })
+        .sort({ createdAt: -1 })
+        .limit(remaining);
+      productsWithRatings.push(...latestProducts);
+    }
+    
+    res.status(200).json(productsWithRatings);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

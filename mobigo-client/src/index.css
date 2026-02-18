@@ -37,6 +37,17 @@
     font-family: 'Space Grotesk', system-ui, sans-serif;
   }
   
+  /* Font-display swap for better performance */
+  @font-face {
+    font-family: 'Space Grotesk';
+    font-display: swap;
+  }
+  
+  @font-face {
+    font-family: 'Inter';
+    font-display: swap;
+  }
+  
   /* Mobile touch optimization */
   button, a, input, select, textarea {
     touch-action: manipulation;
@@ -48,6 +59,46 @@
     input, select, textarea {
       font-size: 16px !important;
     }
+  }
+
+  /* Accessibility: Focus styles */
+  *:focus-visible {
+    outline: 2px solid #0EA5E9;
+    outline-offset: 2px;
+  }
+
+  .dark *:focus-visible {
+    outline-color: #00ffff;
+  }
+
+  /* Screen reader only class */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* Skip link for keyboard navigation */
+  .skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: #0EA5E9;
+    color: white;
+    padding: 8px 16px;
+    text-decoration: none;
+    z-index: 10000;
+    font-weight: bold;
+  }
+
+  .skip-link:focus {
+    top: 0;
   }
   
   

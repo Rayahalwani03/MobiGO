@@ -1,0 +1,12 @@
+# robots.txt for MobiGO - Mobile Phone Store
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /checkout
+Disallow: /profile
+Disallow: /cart
+Disallow: /wishlist
+
+# Sitemap location
+Sitemap: https://majestic-alfajores-34c7cb.netlify.app/sitemap.xml
